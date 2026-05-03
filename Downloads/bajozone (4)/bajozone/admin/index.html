@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BajoZone — لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Tajawal:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="icon" type="image/png" href="../assets/images/logo-bajo.png">
+  <style>
+    body { background:#0e0e0e; }
+    .upzone { border:2px dashed rgba(255,255,255,.13);padding:24px;text-align:center;cursor:pointer;position:relative;transition:border-color .3s; }
+    .upzone:hover { border-color:var(--gold); }
+    .upzone input[type=file] { position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%; }
+    .upzone-txt { color:var(--warm-mid);font-size:.85rem; }
+    .up-prev { max-width:180px;max-height:140px;object-fit:cover;display:none;margin:10px auto 0; }
+  </style>
+</head>
+<body class="admin-body">
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <img src="../assets/images/logo-bajo.png" alt="BajoZone" onerror="this.style.display='none'">
+      <h2>BAJOZONE — ADMIN</h2>
+    </div>
+    <div class="fg"><label class="fl">اسم المستخدم</label>
+      <input type="text" id="li-u" class="fi" placeholder="username" autocomplete="username">
+    </div>
+    <div class="fg"><label class="fl">كلمة المرور</label>
+      <input type="password" id="li-p" class="fi" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-fill" id="li-btn" style="width:100%;padding:13px;font-size:.95rem;">دخول إلى لوحة التحكم</button>
+    <div id="li-err" style="display:none;color:#ff6b6b;font-size:.84rem;text-align:center;margin-top:12px;">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+  </div>
+</div>
+
+<!-- ═══════ DASHBOARD ═══════ -->
+<div id="dashboard" style="display:none;">
+  <div class="a-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="a-sidebar">
+      <div class="a-sidebar-logo">
+        <img src="../assets/images/logo-bajo.png" alt="" onerror="this.style.display='none'">
+        <span>ADMIN — BAJOZONE</span>
+      </div>
+      <div class="a-nav-group">
+        <div class="a-nav-group-lbl">لوحة التحكم</div>
+        <button class="a-nav-btn" id="nav-overview">📊 نظرة عامة</button>
+      </div>
+      <div class="a-nav-group">
+        <div class="a-nav-group-lbl">المحتوى</div>
+        <button class="a-nav-btn" id="nav-articles">✍ المقالات</button>
+        <button class="a-nav-btn" id="nav-categories">🏷 الأقسام</button>
+        <button class="a-nav-btn" id="nav-books">📚 الكتب</button>
+      </div>
+      <div class="a-nav-group">
+        <div class="a-nav-group-lbl">الصفحات</div>
+        <button class="a-nav-btn" id="nav-sabout">📝 إعرف عني</button>
+      </div>
+      <div class="a-nav-group">
+        <div class="a-nav-group-lbl">الإعدادات</div>
+        <button class="a-nav-btn" id="nav-sgeneral">⚙️ إعدادات عامة</button>
+        <button class="a-nav-btn" id="nav-sticker">📰 الشريط المتحرك</button>
+        <button class="a-nav-btn" id="nav-spopup">🔔 البوب أب</button>
+        <button class="a-nav-btn" id="nav-ssocial">🔗 وسائل التواصل</button>
+        <button class="a-nav-btn" id="nav-ssec">🔒 الأمان</button>
+      </div>
+      <div class="a-sidebar-spacer"></div>
+      <div class="a-sidebar-bottom">
+        <button class="a-nav-btn" id="nav-site">🌐 عرض الموقع</button>
+        <button class="a-nav-btn" id="nav-logout">↩ تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="a-main">
+      <div class="a-topbar">
+        <h1 class="a-page-title" id="pg-title">نظرة عامة</h1>
+        <div class="a-actions">
+          <button class="btn btn-ghost" id="btn-site" style="padding:8px 18px;font-size:.8rem;">🌐 الموقع</button>
+          <button class="btn btn-fill" id="btn-add" style="display:none;padding:9px 22px;font-size:.84rem;">+ إضافة</button>
+        </div>
+      </div>
+      <div id="main-content"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ ARTICLE MODAL ═══════ -->
+<div class="overlay" id="modal-article">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-hd-title" id="modal-article-title">مقال جديد</span>
+      <button class="modal-x" id="modal-article-close">×</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="f-art-id">
+      <div class="tabs" id="art-tabs">
+        <button class="tab-btn on" data-tab="art-ar">عربي 🇸🇦</button>
+        <button class="tab-btn" data-tab="art-en">English 🇬🇧</button>
+        <button class="tab-btn" data-tab="art-meta">إعدادات</button>
+      </div>
+
+      <div class="tc on" id="art-ar">
+        <div class="fg"><label class="fl">العنوان (عربي)</label>
+          <input id="f-art-title-ar" class="fi" dir="rtl" placeholder="عنوان المقال بالعربية">
+        </div>
+        <div class="fg"><label class="fl">المقتطف (عربي)</label>
+          <textarea id="f-art-exc-ar" class="fi" rows="3" dir="rtl" placeholder="ملخص قصير..."></textarea>
+        </div>
+        <div class="fg"><label class="fl">المحتوى (عربي)</label>
+          <div class="rte-bar" id="rte-ar-bar">
+            <button class="rte-btn" data-cmd="bold" data-ed="rte-ar"><b>B</b></button>
+            <button class="rte-btn" data-cmd="italic" data-ed="rte-ar"><i>I</i></button>
+            <button class="rte-btn" data-cmd="underline" data-ed="rte-ar"><u>U</u></button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h2" data-ed="rte-ar">H2</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h3" data-ed="rte-ar">H3</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="p" data-ed="rte-ar">¶</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="justifyRight" data-ed="rte-ar">⇒</button>
+            <button class="rte-btn" data-cmd="justifyCenter" data-ed="rte-ar">≡</button>
+            <button class="rte-btn" data-cmd="justifyLeft" data-ed="rte-ar">⇐</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="insertUnorderedList" data-ed="rte-ar">• قائمة</button>
+            <button class="rte-btn" data-cmd="insertOrderedList" data-ed="rte-ar">1. مرقم</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-action="link" data-ed="rte-ar">🔗 رابط</button>
+            <button class="rte-btn" data-action="image" data-ed="rte-ar">🖼 صورة</button>
+            <button class="rte-btn" data-action="video" data-ed="rte-ar">▶ فيديو</button>
+            <button class="rte-btn rte-callout-btn" data-action="callout" data-ed="rte-ar">Callout</button>
+            <span class="rte-sep"></span>
+            <select class="fi" data-ed="rte-ar" data-action="fontSize" style="padding:3px 8px;height:auto;font-size:.75rem;width:auto;">
+              <option value="">حجم الخط</option>
+              <option value="1">صغير جداً</option><option value="3">عادي</option>
+              <option value="5">كبير</option><option value="7">كبير جداً</option>
+            </select>
+          </div>
+          <div class="rte-body" id="rte-ar" contenteditable="true" dir="rtl" spellcheck="false"></div>
+        </div>
+      </div>
+
+      <div class="tc" id="art-en">
+        <div class="fg"><label class="fl">Title (English)</label>
+          <input id="f-art-title-en" class="fi" dir="ltr" placeholder="Article title in English">
+        </div>
+        <div class="fg"><label class="fl">Excerpt (English)</label>
+          <textarea id="f-art-exc-en" class="fi" rows="3" dir="ltr" placeholder="Short summary..."></textarea>
+        </div>
+        <div class="fg"><label class="fl">Content (English)</label>
+          <div class="rte-bar" id="rte-en-bar">
+            <button class="rte-btn" data-cmd="bold" data-ed="rte-en"><b>B</b></button>
+            <button class="rte-btn" data-cmd="italic" data-ed="rte-en"><i>I</i></button>
+            <button class="rte-btn" data-cmd="underline" data-ed="rte-en"><u>U</u></button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h2" data-ed="rte-en">H2</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h3" data-ed="rte-en">H3</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="p" data-ed="rte-en">¶</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="justifyLeft" data-ed="rte-en">⇐</button>
+            <button class="rte-btn" data-cmd="justifyCenter" data-ed="rte-en">≡</button>
+            <button class="rte-btn" data-cmd="justifyRight" data-ed="rte-en">⇒</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="insertUnorderedList" data-ed="rte-en">• List</button>
+            <button class="rte-btn" data-cmd="insertOrderedList" data-ed="rte-en">1. List</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-action="link" data-ed="rte-en">🔗 Link</button>
+            <button class="rte-btn" data-action="image" data-ed="rte-en">🖼 Image</button>
+            <button class="rte-btn" data-action="video" data-ed="rte-en">▶ Video</button>
+            <button class="rte-btn rte-callout-btn" data-action="callout" data-ed="rte-en">Callout</button>
+          </div>
+          <div class="rte-body" id="rte-en" contenteditable="true" dir="ltr" spellcheck="false"></div>
+        </div>
+      </div>
+
+      <div class="tc" id="art-meta">
+        <div class="fr">
+          <div class="fg"><label class="fl">القسم (عربي)</label>
+            <input id="f-art-cat-ar" class="fi" dir="rtl" placeholder="مثال: علم الكشف">
+          </div>
+          <div class="fg"><label class="fl">Category (English)</label>
+            <input id="f-art-cat-en" class="fi" dir="ltr" placeholder="e.g. Talent Science">
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label class="fl">تاريخ النشر</label>
+            <input type="date" id="f-art-date" class="fi">
+          </div>
+          <div class="fg"><label class="fl">نوع العرض</label>
+            <select id="f-art-featured" class="fi">
+              <option value="true">مميز — يظهر في الرئيسية</option>
+              <option value="false">عادي</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">القسم (من القائمة)</label>
+          <select id="f-art-catid" class="fi">
+            <option value="">-- اختر --</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">صورة المقال</label>
+          <div class="upzone" id="art-upzone">
+            <input type="file" id="art-file" accept="image/*">
+            <div class="upzone-txt">📁 انقر أو اسحب لرفع صورة</div>
+          </div>
+          <input type="hidden" id="f-art-image">
+          <img id="art-img-prev" class="up-prev">
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" id="modal-article-cancel" style="padding:9px 22px;">إلغاء</button>
+      <button class="btn btn-fill" id="modal-article-save" style="padding:9px 30px;">حفظ المقال ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ BOOK MODAL ═══════ -->
+<div class="overlay" id="modal-book">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-hd-title" id="modal-book-title">كتاب جديد</span>
+      <button class="modal-x" id="modal-book-close">×</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="f-bk-id">
+      <div class="tabs" id="bk-tabs">
+        <button class="tab-btn on" data-tab="bk-ar">عربي</button>
+        <button class="tab-btn" data-tab="bk-en">English</button>
+        <button class="tab-btn" data-tab="bk-meta">إعدادات</button>
+      </div>
+      <div class="tc on" id="bk-ar">
+        <div class="fg"><label class="fl">العنوان (عربي)</label><input id="f-bk-ta" class="fi" dir="rtl"></div>
+        <div class="fg"><label class="fl">العنوان الفرعي (عربي)</label><input id="f-bk-sa" class="fi" dir="rtl"></div>
+        <div class="fg"><label class="fl">الوصف (عربي)</label><textarea id="f-bk-da" class="fi" rows="5" dir="rtl"></textarea></div>
+      </div>
+      <div class="tc" id="bk-en">
+        <div class="fg"><label class="fl">Title (English)</label><input id="f-bk-te" class="fi" dir="ltr"></div>
+        <div class="fg"><label class="fl">Subtitle (English)</label><input id="f-bk-se" class="fi" dir="ltr"></div>
+        <div class="fg"><label class="fl">Description (English)</label><textarea id="f-bk-de" class="fi" rows="5" dir="ltr"></textarea></div>
+      </div>
+      <div class="tc" id="bk-meta">
+        <div class="fg">
+          <label class="fl" style="display:flex;align-items:center;gap:8px;">
+            نوع الرابط
+            <span id="link-type-hint" style="color:var(--gold);font-size:.65rem;letter-spacing:.1em;"></span>
+          </label>
+          <select id="f-bk-link-type" class="fi" onchange="toggleBookLinkType()">
+            <option value="amazon">أمازون (مدفوع)</option>
+            <option value="free">رابط خارجي / تحميل مجاني</option>
+            <option value="none">قريباً (بدون رابط)</option>
+          </select>
+        </div>
+        <div id="amazon-fields">
+          <div class="fr">
+            <div class="fg"><label class="fl">رابط أمازون</label><input type="url" id="f-bk-amz" class="fi" dir="ltr" placeholder="https://amazon.com/..."></div>
+            <div class="fg"><label class="fl">السعر</label><input id="f-bk-price" class="fi" placeholder="99 SAR"></div>
+          </div>
+        </div>
+        <div id="free-fields" style="display:none;">
+          <div class="fg"><label class="fl">رابط التحميل المجاني / الرابط الخارجي</label>
+            <input type="url" id="f-bk-ext" class="fi" dir="ltr" placeholder="https://drive.google.com/... أو رابط مباشر للملف">
+          </div>
+        </div>
+        <div class="fg"><label class="fl">حالة التوفر</label>
+          <select id="f-bk-avail" class="fi"><option value="true">متاح الآن</option><option value="false">قريباً</option></select>
+        </div>
+        <div class="fg"><label class="fl">صورة الغلاف</label>
+          <div class="upzone"><input type="file" id="bk-file" accept="image/*"><div class="upzone-txt">📁 انقر لرفع صورة الغلاف</div></div>
+          <input type="hidden" id="f-bk-cover">
+          <img id="bk-img-prev" class="up-prev">
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" id="modal-book-cancel" style="padding:9px 22px;">إلغاء</button>
+      <button class="btn btn-fill" id="modal-book-save" style="padding:9px 30px;">حفظ الكتاب ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CATEGORY MODAL ═══════ -->
+<div class="overlay" id="modal-cat">
+  <div class="modal sm">
+    <div class="modal-hd">
+      <span class="modal-hd-title">قسم</span>
+      <button class="modal-x" id="modal-cat-close">×</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="f-cat-id">
+      <div class="fg"><label class="fl">اسم القسم (عربي)</label><input id="f-cat-ar" class="fi" dir="rtl"></div>
+      <div class="fg"><label class="fl">Category Name (English)</label><input id="f-cat-en" class="fi" dir="ltr"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" id="modal-cat-cancel" style="padding:9px 22px;">إلغاء</button>
+      <button class="btn btn-fill" id="modal-cat-save" style="padding:9px 30px;">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CONFIRM DELETE MODAL ═══════ -->
+<div class="overlay" id="modal-del">
+  <div class="modal sm">
+    <div class="modal-hd">
+      <span class="modal-hd-title">تأكيد الحذف</span>
+      <button class="modal-x" id="modal-del-close">×</button>
+    </div>
+    <div class="modal-bd">
+      <p style="color:var(--off-white);margin-bottom:8px;">هل أنت متأكد من حذف هذا العنصر؟</p>
+      <p style="color:#ff6b6b;font-size:.84rem;">لا يمكن التراجع عن هذا الإجراء.</p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" id="modal-del-cancel" style="padding:9px 22px;">إلغاء</button>
+      <button class="btn btn-fill" id="modal-del-confirm" style="padding:9px 30px;background:#ff6b6b;color:#fff;">حذف نهائياً</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   BajoZone Admin Panel — Clean rewrite, no name conflicts
+   ============================================================ */
+'use strict';
+
+// ── DB ────────────────────────────────────────
+let DB = null;
+const LS_KEY = 'bz_db_v6';
+let currentSection = 'overview';
+let pendingDeleteFn = null;
+
+async function dbLoad() {
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) {
+    try { DB = JSON.parse(saved); } catch(e) { DB = null; }
+  }
+  if (DB) return;
+  try {
+    const res = await fetch('../data/db.json?t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    DB = await res.json();
+    localStorage.setItem(LS_KEY, JSON.stringify(DB));
+  } catch (_) {
+    if (!DB) {
+      DB = {
+        settings: { site_name_ar:'باجوزون', site_name_en:'BajoZone', social:{} },
+        articles: [], books: [], categories: [],
+        admin: { username:'bajo', password:'BajoZone2025!' }
+      };
+    }
+  }
+}
+
+function dbSave() {
+  if (!DB) return;
+  localStorage.setItem(LS_KEY, JSON.stringify(DB));
+  fetch('../api/save.php', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'X-Admin-Token': sessionStorage.getItem('bzt')||'' },
+    body: JSON.stringify(DB)
+  }).catch(() => {});
+  showToast('تم الحفظ بنجاح ✓', 'ok');
+}
+
+// ── Auth ──────────────────────────────────────
+function doLogin() {
+  const u = gv('li-u');
+  const p = gv('li-p');
+  if (u === DB?.admin?.username && p === DB?.admin?.password) {
+    sessionStorage.setItem('bzt', btoa(u + ':' + Date.now()));
+    ge('login-screen').style.display = 'none';
+    ge('dashboard').style.display = 'block';
+    goSection('overview');
+  } else {
+    const err = ge('li-err');
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+// ── Section Navigation ────────────────────────
+const SECTION_TITLES = {
+  overview:'نظرة عامة', articles:'المقالات', categories:'الأقسام',
+  books:'الكتب', sabout:'إعرف عني', sgeneral:'الإعدادات العامة',
+  sticker:'الشريط المتحرك', spopup:'البوب أب', ssocial:'وسائل التواصل', ssec:'الأمان'
+};
+
+const SECTION_RENDERERS = {
+  overview: renderOverview, articles: renderArticles, categories: renderCategories,
+  books: renderBooks, sabout: renderSAbout, sgeneral: renderSGeneral,
+  sticker: renderSTicker, spopup: renderSPopup, ssocial: renderSSocial, ssec: renderSSec
+};
+
+function goSection(name) {
+  currentSection = name;
+  ge('pg-title').textContent = SECTION_TITLES[name] || name;
+  // Update active nav button
+  document.querySelectorAll('.a-nav-btn').forEach(b => b.classList.remove('on'));
+  const activeBtn = ge('nav-' + name);
+  if (activeBtn) activeBtn.classList.add('on');
+  // Show/hide add button
+  const addBtn = ge('btn-add');
+  addBtn.style.display = ['articles','books'].includes(name) ? '' : 'none';
+  // Render section
+  SECTION_RENDERERS[name]?.();
+}
+
+// ── Modals ────────────────────────────────────
+function modalOpen(id) {
+  const el = ge('modal-' + id);
+  if (el) el.classList.add('open');
+}
+
+function modalClose(id) {
+  const el = ge('modal-' + id);
+  if (el) el.classList.remove('open');
+}
+
+// Close modals when clicking backdrop
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ── Tabs ──────────────────────────────────────
+function initTabs(containerId) {
+  const container = ge(containerId);
+  if (!container) return;
+  container.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const tabId = this.dataset.tab;
+      // Deactivate all tabs in this container
+      container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+      // Find and deactivate all tc siblings (go up to modal-bd)
+      const modalBd = this.closest('.modal-bd');
+      if (modalBd) modalBd.querySelectorAll('.tc').forEach(t => t.classList.remove('on'));
+      // Activate clicked
+      this.classList.add('on');
+      const pane = ge(tabId);
+      if (pane) pane.classList.add('on');
+    });
+  });
+}
+
+function switchTab(containerId, tabId) {
+  const container = ge(containerId);
+  if (!container) return;
+  container.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === tabId);
+  });
+  const modalBd = container.closest('.modal-bd') || container.parentElement;
+  modalBd.querySelectorAll('.tc').forEach(t => t.classList.remove('on'));
+  const pane = ge(tabId);
+  if (pane) pane.classList.add('on');
+}
+
+// ── Rich Text Editor ──────────────────────────
+function initRTE(barId, editorId) {
+  const bar = ge(barId);
+  const editor = ge(editorId);
+  if (!bar || !editor) return;
+
+  bar.querySelectorAll('.rte-btn').forEach(btn => {
+    btn.addEventListener('mousedown', function(e) {
+      e.preventDefault(); // Don't lose editor focus
+      const ed = ge(this.dataset.ed || editorId);
+      const cmd = this.dataset.cmd;
+      const val = this.dataset.val || null;
+      const action = this.dataset.action;
+
+      if (action === 'link') {
+        const url = prompt('أدخل الرابط:', 'https://');
+        if (url) { ed.focus(); document.execCommand('createLink', false, url); }
+      } else if (action === 'image') {
+        const url = prompt('رابط الصورة (URL):');
+        if (url) { ed.focus(); document.execCommand('insertImage', false, url); }
+      } else if (action === 'video') {
+        const url = prompt('رابط يوتيوب:');
+        if (url) {
+          const m = url.match(/(?:youtu\.be\/|v=)([^&\s]+)/);
+          if (m) {
+            const html = `<iframe width="100%" height="380" src="https://www.youtube.com/embed/${m[1]}" frameborder="0" allowfullscreen style="display:block;margin:12px 0;"></iframe>`;
+            ed.focus(); document.execCommand('insertHTML', false, html);
+          }
+        }
+      } else if (action === 'callout') {
+        const sample = ed.dir === 'rtl'
+          ? 'اكتب هنا الاقتباس أو الإحصائية المهمة...'
+          : 'Write the highlighted quote or statistic here...';
+        const html = `<p>:::callout<br>${sample}<br>:::</p>`;
+        ed.focus();
+        document.execCommand('insertHTML', false, html);
+      } else if (cmd) {
+        ed.focus();
+        document.execCommand(cmd, false, val);
+      }
+    });
+  });
+
+  // Font size select
+  const sizeSelect = bar.querySelector('select[data-action="fontSize"]');
+  if (sizeSelect) {
+    sizeSelect.addEventListener('change', function() {
+      if (!this.value) return;
+      const ed = ge(this.dataset.ed || editorId);
+      ed.focus(); document.execCommand('fontSize', false, this.value);
+      this.value = '';
+    });
+  }
+}
+
+// ── Image Upload ──────────────────────────────
+function initUpload(inputId, prevId, hiddenId) {
+  const input = ge(inputId);
+  if (!input) return;
+  input.addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = ge(prevId);
+      prev.src = e.target.result;
+      prev.style.display = 'block';
+      const path = 'assets/images/' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9.]/g,'_');
+      ge(hiddenId).value = path;
+      // Try server upload
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('path', path);
+      fd.append('token', sessionStorage.getItem('bzt')||'');
+      fetch('../api/upload.php', { method:'POST', body:fd }).catch(()=>{});
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── Sections ──────────────────────────────────
+function getAnalytics() {
+  const raw = localStorage.getItem('bz_analytics_v1');
+  try { return raw ? JSON.parse(raw) : {}; } catch (_) { return {}; }
+}
+function num(v) { return Number(v || 0).toLocaleString('en-US'); }
+function articleShareTotal(analytics, id) {
+  return Object.values(analytics.articleShares?.[id] || {}).reduce((sum, val) => sum + (val || 0), 0);
+}
+function dashRangeDays() {
+  const value = localStorage.getItem('bz_dash_range') || 'all';
+  return value === 'all' ? null : Number(value);
+}
+function filteredEvents(analytics, days = dashRangeDays()) {
+  const events = Array.isArray(analytics.events) ? analytics.events : [];
+  if (!days) return events;
+  const cutoff = Date.now() - (days * 24 * 60 * 60 * 1000);
+  return events.filter(e => {
+    const t = e.at ? new Date(e.at).getTime() : 0;
+    return t && t >= cutoff;
+  });
+}
+function eventCount(events, type) {
+  return events.filter(e => e.type === type).length;
+}
+function eventArticleViews(analytics, events) {
+  if (!events.length) return analytics.articleViews || {};
+  return events.filter(e => e.type === 'article_view' && e.articleId).reduce((acc, e) => {
+    acc[e.articleId] = (acc[e.articleId] || 0) + 1;
+    return acc;
+  }, {});
+}
+function eventArticleShares(analytics, events) {
+  if (!events.length) return analytics.articleShares || {};
+  return events.filter(e => e.type === 'share' && e.articleId).reduce((acc, e) => {
+    if (!acc[e.articleId]) acc[e.articleId] = {};
+    acc[e.articleId][e.channel] = (acc[e.articleId][e.channel] || 0) + 1;
+    return acc;
+  }, {});
+}
+function shareTotalFromMap(map, id) {
+  return Object.values(map?.[id] || {}).reduce((sum, val) => sum + (val || 0), 0);
+}
+function channelCounts(analytics, events) {
+  if (!events.length) return analytics.shareCounts || {};
+  return events.filter(e => e.type === 'share').reduce((acc, e) => {
+    const key = e.channel || 'unknown';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+}
+function eventBookDownloads(analytics, events) {
+  if (!events.length) return analytics.bookDownloads || {};
+  return events.filter(e => e.type === 'book_download' && e.bookId).reduce((acc, e) => {
+    acc[e.bookId] = (acc[e.bookId] || 0) + 1;
+    return acc;
+  }, {});
+}
+function monthKey(dateValue) {
+  const d = dateValue ? new Date(dateValue) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'غير محدد';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+function renderOverview() {
+  const analytics = getAnalytics();
+  const range = localStorage.getItem('bz_dash_range') || 'all';
+  const events = filteredEvents(analytics);
+  const viewsMap = eventArticleViews(analytics, events);
+  const sharesMap = eventArticleShares(analytics, events);
+  const bookDownloads = eventBookDownloads(analytics, events);
+  const channels = channelCounts(analytics, events);
+  const articles = DB.articles || [];
+  const books = DB.books || [];
+  const totalShares = Object.values(channels).reduce((sum,val) => sum + (val||0), 0);
+  const periodViews = events.length ? eventCount(events, 'pageview') : (analytics.pageviews || 0);
+  const periodSessions = events.length ? eventCount(events, 'session') : (analytics.sessions || 0);
+  const topRows = articles
+    .map(a => ({ article: a, views: viewsMap?.[a.id] || 0, shares: sharesMap?.[a.id] || {} }))
+    .sort((a,b) => (b.views + shareTotalFromMap(sharesMap, b.article.id)) - (a.views + shareTotalFromMap(sharesMap, a.article.id)))
+    .slice(0, 8);
+  const topFiveViews = articles
+    .map(a => ({ article: a, views: viewsMap?.[a.id] || 0 }))
+    .sort((a,b) => b.views - a.views)
+    .slice(0, 5);
+  const topBookDownloads = books
+    .map(b => ({ book: b, downloads: bookDownloads?.[b.id] || 0 }))
+    .sort((a,b) => b.downloads - a.downloads)
+    .slice(0, 5);
+  const latestArticles = [...articles]
+    .sort((a,b) => new Date(b.date || 0) - new Date(a.date || 0))
+    .slice(0, 6);
+  const monthlyCounts = {};
+  articles.forEach(a => { const key = monthKey(a.date); monthlyCounts[key] = (monthlyCounts[key] || 0) + 1; });
+  const monthBars = Object.entries(monthlyCounts).sort(([a],[b]) => a.localeCompare(b)).slice(-12);
+  const maxMonth = Math.max(1, ...monthBars.map(([,v]) => v));
+  const catCounts = {};
+  articles.forEach(a => {
+    const name = a.category_ar || DB.categories?.find(c => c.id === a.category_id)?.name_ar || 'غير مصنف';
+    catCounts[name] = (catCounts[name] || 0) + 1;
+  });
+  const catRows = Object.entries(catCounts).sort(([,a],[,b]) => b - a);
+  const maxCat = Math.max(1, ...catRows.map(([,v]) => v));
+  const shareBreakdown = ['instagram','x','whatsapp','facebook','linkedin','copy','pdf']
+    .map(k => `<span class="mini-pill">${k.toUpperCase()} <b>${num(channels?.[k] || 0)}</b></span>`).join('');
+  const bestArticle = topRows[0]?.article;
+  const bestCategory = catRows[0]?.[0] || 'لا يوجد بعد';
+  const strongestChannel = Object.entries(channels).sort(([,a],[,b]) => b - a)[0]?.[0] || 'لا يوجد بعد';
+  const rangeLabel = range === 'all' ? 'كل الوقت' : `آخر ${range} يوم`;
+  ge('main-content').innerHTML = `
+    <div class="dash-hero">
+      <div>
+        <div class="dash-kicker">لوحة القرار</div>
+        <h2>اتجاهات المحتوى والتفاعل</h2>
+        <p>قراءة سريعة لما ينشر، وما يُقرأ، وأين يتفاعل الزوار مع مقالات BajoZone.</p>
+      </div>
+      <div class="dash-range" role="group" aria-label="Dashboard range">
+        ${[['all','كل الوقت'],['7','7 أيام'],['30','30 يوم'],['90','90 يوم']].map(([value,label]) => `
+          <button class="${range === value ? 'on' : ''}" type="button" onclick="setDashRange('${value}')">${label}</button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="stats-row-admin">
+      <div class="stat-box-admin"><div class="stat-box-num">${num(articles.length)}</div><div class="stat-box-lbl">المقالات</div></div>
+      <div class="stat-box-admin"><div class="stat-box-num">${num(books.length)}</div><div class="stat-box-lbl">الكتب</div></div>
+      <div class="stat-box-admin"><div class="stat-box-num">${num(periodSessions)}</div><div class="stat-box-lbl">Sessions / Visits - ${rangeLabel}</div></div>
+      <div class="stat-box-admin"><div class="stat-box-num">${num(periodViews)}</div><div class="stat-box-lbl">Pageviews - ${rangeLabel}</div></div>
+      <div class="stat-box-admin"><div class="stat-box-num">${num(totalShares)}</div><div class="stat-box-lbl">مرات المشاركة</div></div>
+    </div>
+    <div class="dash-insights">
+      <div><span>أقوى مقال</span><strong>${bestArticle ? esc(bestArticle.title_ar || bestArticle.title_en) : 'لا توجد بيانات بعد'}</strong></div>
+      <div><span>أكثر قسم نشراً</span><strong>${esc(bestCategory)}</strong></div>
+      <div><span>أقوى قناة مشاركة</span><strong>${strongestChannel.toUpperCase()}</strong></div>
+    </div>
+    <div class="dash-grid">
+      <div class="a-card">
+        <div class="a-card-title">المقالات المنشورة حسب الشهر</div>
+        <div class="bar-chart">
+          ${monthBars.length ? monthBars.map(([m,v]) => `
+            <div class="bar-row"><span>${m}</span><div><i style="width:${Math.max(8, (v / maxMonth) * 100)}%"></i></div><b>${num(v)}</b></div>
+          `).join('') : `<div class="dash-empty">لا توجد بيانات نشر حتى الآن</div>`}
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">أكثر الأقسام التي فيها مواضيع</div>
+        <div class="bar-chart">
+          ${catRows.length ? catRows.map(([name,v]) => `
+            <div class="bar-row"><span>${esc(name)}</span><div><i style="width:${Math.max(8, (v / maxCat) * 100)}%"></i></div><b>${num(v)}</b></div>
+          `).join('') : `<div class="dash-empty">لا توجد أقسام مستخدمة حتى الآن</div>`}
+        </div>
+      </div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">تفصيل المشاركات حسب المنصة</div>
+      <div class="share-pills">${shareBreakdown}</div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">أكثر خمس مقالات مشاهدة</div>
+      <div class="rank-list">
+        ${topFiveViews.length ? topFiveViews.map((row, idx) => `
+          <div class="rank-item">
+            <span class="rank-num">${idx + 1}</span>
+            <div><strong>${esc(row.article.title_ar || row.article.title_en || '—')}</strong><small>${esc(row.article.category_ar || 'غير مصنف')}</small></div>
+            <b>${num(row.views)}</b>
+          </div>
+        `).join('') : `<div class="dash-empty">لا توجد مشاهدات مقالات حتى الآن</div>`}
+      </div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">أكثر كتب تحميلاً</div>
+      <div class="rank-list">
+        ${topBookDownloads.length ? topBookDownloads.map((row, idx) => `
+          <div class="rank-item">
+            <span class="rank-num">${idx + 1}</span>
+            <div><strong>${esc(row.book.title_ar || row.book.title_en || '—')}</strong><small>${row.book.available ? 'متاح' : 'قريباً'}</small></div>
+            <b>${num(row.downloads)}</b>
+          </div>
+        `).join('') : `<div class="dash-empty">لا توجد تحميلات كتب حتى الآن</div>`}
+      </div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">آخر المقالات المنشورة
+        <button class="ibtn" style="font-size:.72rem;" onclick="goSection('articles')">عرض الكل</button>
+      </div>
+      <table class="a-table">
+        <thead><tr><th>العنوان</th><th>القسم</th><th>تاريخ النشر</th><th>مشاهدات</th><th>مشاركات</th><th></th></tr></thead>
+        <tbody>
+          ${latestArticles.map(a=>`<tr>
+            <td><strong>${esc(a.title_ar||'—')}</strong></td>
+            <td>${esc(a.category_ar||'—')}</td>
+            <td style="font-family:var(--ff-mono);font-size:.75rem;">${a.date||'—'}</td>
+            <td>${num(viewsMap?.[a.id] || 0)}</td>
+            <td>${num(shareTotalFromMap(sharesMap, a.id))}</td>
+            <td><button class="ibtn" data-edit-art="${a.id}">✏</button></td>
+          </tr>`).join('')||`<tr><td colspan="6" style="text-align:center;color:var(--warm-dark);padding:28px;">لا توجد مقالات بعد</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">أكثر المقالات مشاهدة وتفاعلاً</div>
+      <table class="a-table">
+        <thead><tr><th>المقال</th><th>المشاهدات</th><th>IG</th><th>X</th><th>WA</th><th>FB</th><th>IN</th><th>نسخ</th><th>PDF</th><th>الإجمالي</th></tr></thead>
+        <tbody>
+          ${topRows.length ? topRows.map(row => {
+            const s = row.shares || {};
+            const total = shareTotalFromMap(sharesMap, row.article.id);
+            return `<tr>
+              <td><strong>${esc(row.article.title_ar || '—')}</strong><br><small style="color:var(--warm-dark);">${esc(row.article.category_ar || '')}</small></td>
+              <td>${num(row.views)}</td>
+              <td>${num(s.instagram)}</td>
+              <td>${num(s.x)}</td>
+              <td>${num(s.whatsapp)}</td>
+              <td>${num(s.facebook)}</td>
+              <td>${num(s.linkedin)}</td>
+              <td>${num(s.copy)}</td>
+              <td>${num(s.pdf)}</td>
+              <td><strong>${num(total)}</strong></td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="10" style="text-align:center;color:var(--warm-dark);padding:28px;">لا توجد بيانات تفاعل حتى الآن</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    `;
+  bindEditBtns();
+}
+
+function setDashRange(value) {
+  localStorage.setItem('bz_dash_range', value);
+  renderOverview();
+}
+
+function renderArticles() {
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">المقالات (${DB.articles?.length||0})</div>
+      <table class="a-table">
+        <thead><tr><th>العنوان</th><th>القسم</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${(DB.articles||[]).map(a=>`<tr>
+            <td>
+              <strong>${esc(a.title_ar||'—')}</strong>
+              <br><small style="color:var(--warm-dark);font-size:.75rem;">${esc(a.title_en||'')}</small>
+            </td>
+            <td>${esc(a.category_ar||'—')}</td>
+            <td style="font-family:var(--ff-mono);font-size:.75rem;">${a.date||'—'}</td>
+            <td><span class="badge ${a.featured?'g':'d'}">${a.featured?'مميز':'عادي'}</span></td>
+            <td>
+              <div class="actions">
+                <button class="ibtn" data-edit-art="${a.id}">✏ تعديل</button>
+                <button class="ibtn red" data-del-art="${a.id}">🗑</button>
+              </div>
+            </td>
+          </tr>`).join('')||`<tr><td colspan="5" style="text-align:center;color:var(--warm-dark);padding:32px;">لا توجد مقالات — اضغط "+ إضافة"</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  bindEditBtns();
+}
+
+function renderCategories() {
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">الأقسام (${DB.categories?.length||0})
+        <button class="ibtn" id="btn-add-cat" style="font-size:.75rem;">+ إضافة قسم</button>
+      </div>
+      <table class="a-table">
+        <thead><tr><th>اسم القسم (عربي)</th><th>Category (English)</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${(DB.categories||[]).map(c=>`<tr>
+            <td>${esc(c.name_ar)}</td>
+            <td dir="ltr">${esc(c.name_en)}</td>
+            <td>
+              <div class="actions">
+                <button class="ibtn" data-edit-cat="${c.id}">✏</button>
+                <button class="ibtn red" data-del-cat="${c.id}">🗑</button>
+              </div>
+            </td>
+          </tr>`).join('')||`<tr><td colspan="3" style="text-align:center;color:var(--warm-dark);padding:28px;">لا توجد أقسام بعد</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  ge('btn-add-cat')?.addEventListener('click', () => openCatModal());
+  bindEditBtns();
+}
+
+function renderBooks() {
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">الكتب (${DB.books?.length||0})</div>
+      <table class="a-table">
+        <thead><tr><th>العنوان</th><th>السعر</th><th>أمازون</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${(DB.books||[]).map(b=>`<tr>
+            <td>
+              <strong>${esc(b.title_ar||'—')}</strong>
+              <br><small style="color:var(--warm-dark);font-size:.75rem;">${esc(b.title_en||'')}</small>
+            </td>
+            <td>${esc(b.price||'—')}</td>
+            <td style="font-size:.78rem;">${b.amazon_url?'<span style="color:var(--gold)">✓ موجود</span>':'—'}</td>
+            <td><span class="badge ${b.available?'g':'d'}">${b.available?'متاح':'قريباً'}</span></td>
+            <td>
+              <div class="actions">
+                <button class="ibtn" data-edit-bk="${b.id}">✏ تعديل</button>
+                <button class="ibtn red" data-del-bk="${b.id}">🗑</button>
+              </div>
+            </td>
+          </tr>`).join('')||`<tr><td colspan="5" style="text-align:center;color:var(--warm-dark);padding:32px;">لا توجد كتب — اضغط "+ إضافة"</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  bindEditBtns();
+}
+
+function renderSGeneral() {
+  const s = DB.settings || {};
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">معلومات الموقع</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">اسم الموقع (عربي)</label><input id="sg-na" class="fi" value="${esc(s.site_name_ar||'')}" dir="rtl"></div>
+        <div class="fg"><label class="fl">Site Name (English)</label><input id="sg-ne" class="fi" value="${esc(s.site_name_en||'')}" dir="ltr"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">الشعار التعريفي (عربي)</label><input id="sg-ta" class="fi" value="${esc(s.tagline_ar||'')}" dir="rtl"></div>
+        <div class="fg"><label class="fl">Tagline (English)</label><input id="sg-te" class="fi" value="${esc(s.tagline_en||'')}" dir="ltr"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">نبذة إعرف عني (عربي)</label><textarea id="sg-aa" class="fi" rows="4" dir="rtl">${esc(s.about_ar||'')}</textarea></div>
+        <div class="fg"><label class="fl">About Bajo (English)</label><textarea id="sg-ae" class="fi" rows="4" dir="ltr">${esc(s.about_en||'')}</textarea></div>
+      </div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">الصور والهوية البصرية</div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">شعار الموقع (Logo)</label>
+          <div class="upzone"><input type="file" id="sg-logo-file" accept="image/*"><div class="upzone-txt">📁 انقر لرفع الشعار</div></div>
+          <input type="hidden" id="sg-logo-val" value="${esc(s.logo||'')}">
+          <img id="sg-logo-prev" class="up-prev" ${s.logo?`src="../${s.logo}" style="display:block;"`:''}>
+        </div>
+        <div class="fg">
+          <label class="fl">صورة إعرف عني</label>
+          <div class="upzone"><input type="file" id="sg-abt-file" accept="image/*"><div class="upzone-txt">📁 انقر لرفع الصورة</div></div>
+          <input type="hidden" id="sg-abt-val" value="${esc(s.about_image||'')}">
+          <img id="sg-abt-prev" class="up-prev" ${s.about_image?`src="../${s.about_image}" style="display:block;"`:''}>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-fill" id="btn-save-sgeneral" style="padding:11px 36px;">حفظ الإعدادات ✓</button>`;
+
+  initUpload('sg-logo-file', 'sg-logo-prev', 'sg-logo-val');
+  initUpload('sg-abt-file', 'sg-abt-prev', 'sg-abt-val');
+
+  ge('btn-save-sgeneral').addEventListener('click', () => {
+    if (!DB.settings) DB.settings = {};
+    DB.settings.site_name_ar = gv('sg-na');
+    DB.settings.site_name_en = gv('sg-ne');
+    DB.settings.tagline_ar   = gv('sg-ta');
+    DB.settings.tagline_en   = gv('sg-te');
+    DB.settings.about_ar     = gv('sg-aa');
+    DB.settings.about_en     = gv('sg-ae');
+    const lv = gv('sg-logo-val'); if (lv) DB.settings.logo = lv;
+    const av = gv('sg-abt-val'); if (av) DB.settings.about_image = av;
+    dbSave();
+  });
+}
+
+const SOCIALS = [
+  {key:'whatsapp', icon:'💬', lbl:'واتساب',            ph:'+966 5XX XXX XXXX'},
+  {key:'email',    icon:'✉️', lbl:'البريد الإلكتروني', ph:'your@email.com'},
+  {key:'phone',    icon:'📞', lbl:'هاتف',              ph:'+966 5XX XXX XXXX'},
+  {key:'snapchat', icon:'👻', lbl:'سناب شات',          ph:'username'},
+  {key:'tiktok',   icon:'🎵', lbl:'تيك توك',           ph:'@username'},
+  {key:'facebook', icon:'📘', lbl:'فيسبوك',            ph:'page url or username'},
+  {key:'instagram',icon:'📷', lbl:'إنستقرام',          ph:'@username'},
+  {key:'twitter',  icon:'🐦', lbl:'تويتر / X',         ph:'@username'},
+];
+
+function renderSSocial() {
+  const s = DB.settings?.social || {};
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">قنوات التواصل الاجتماعي</div>
+      <p style="color:var(--warm-mid);font-size:.84rem;margin-bottom:20px;">فعّل القنوات المطلوبة وأدخل بياناتها. المُفعَّلة فقط ستظهر في الموقع.</p>
+      ${SOCIALS.map(sc=>`
+        <div class="social-row">
+          <div class="social-icon-box">${sc.icon}</div>
+          <div class="social-row-name">${sc.lbl}</div>
+          <input type="text" class="fi" id="sc-${sc.key}" value="${esc(s[sc.key]?.value||'')}" placeholder="${sc.ph}" dir="ltr">
+          <label class="tog">
+            <input type="checkbox" id="sc-vis-${sc.key}" ${s[sc.key]?.visible?'checked':''}>
+            <span class="tog-sl"></span>
+          </label>
+          <span class="tog-lbl" id="sc-lbl-${sc.key}" style="font-size:.75rem;color:var(--warm-dark);width:36px;">${s[sc.key]?.visible?'ظاهر':'مخفي'}</span>
+        </div>`).join('')}
+      <div style="margin-top:20px;">
+        <button class="btn btn-fill" id="btn-save-ssocial" style="padding:11px 36px;">حفظ ✓</button>
+      </div>
+    </div>`;
+
+  SOCIALS.forEach(sc => {
+    const vis = ge(`sc-vis-${sc.key}`);
+    const lbl = ge(`sc-lbl-${sc.key}`);
+    if (vis && lbl) {
+      vis.addEventListener('change', () => { lbl.textContent = vis.checked ? 'ظاهر' : 'مخفي'; });
+    }
+  });
+
+  ge('btn-save-ssocial').addEventListener('click', () => {
+    if (!DB.settings) DB.settings = {};
+    if (!DB.settings.social) DB.settings.social = {};
+    SOCIALS.forEach(sc => {
+      DB.settings.social[sc.key] = {
+        value: gv(`sc-${sc.key}`),
+        visible: ge(`sc-vis-${sc.key}`)?.checked || false
+      };
+    });
+    dbSave();
+  });
+}
+
+function renderSSec() {
+  ge('main-content').innerHTML = `
+    <div class="a-card" style="max-width:480px;">
+      <div class="a-card-title">تغيير بيانات الدخول</div>
+      <div class="fg"><label class="fl">اسم المستخدم الجديد</label><input id="sec-u" class="fi" value="${esc(DB.admin?.username||'')}"></div>
+      <div class="fg"><label class="fl">كلمة المرور الحالية</label><input type="password" id="sec-op" class="fi"></div>
+      <div class="fg"><label class="fl">كلمة المرور الجديدة</label><input type="password" id="sec-np" class="fi"></div>
+      <div class="fg"><label class="fl">تأكيد كلمة المرور</label><input type="password" id="sec-cp" class="fi"></div>
+      <p id="sec-err" style="display:none;color:#ff6b6b;font-size:.82rem;margin-bottom:12px;"></p>
+      <button class="btn btn-fill" id="btn-save-sec" style="padding:11px 32px;">حفظ التغييرات ✓</button>
+    </div>`;
+
+  ge('btn-save-sec').addEventListener('click', () => {
+    const op = gv('sec-op'), np = gv('sec-np'), cp = gv('sec-cp');
+    const errEl = ge('sec-err');
+    if (op !== DB.admin.password) {
+      errEl.textContent = 'كلمة المرور الحالية غير صحيحة'; errEl.style.display = 'block'; return;
+    }
+    if (np && np !== cp) {
+      errEl.textContent = 'كلمات المرور الجديدة غير متطابقة'; errEl.style.display = 'block'; return;
+    }
+    errEl.style.display = 'none';
+    DB.admin.username = gv('sec-u') || DB.admin.username;
+    if (np) DB.admin.password = np;
+    dbSave();
+  });
+}
+
+// ── Article Modal ─────────────────────────────
+function openArticleModal(article) {
+  const isNew = !article;
+  ge('modal-article-title').textContent = isNew ? 'إضافة مقال جديد' : 'تعديل مقال';
+  ge('f-art-id').value        = article?.id || '';
+  ge('f-art-title-ar').value  = article?.title_ar || '';
+  ge('f-art-title-en').value  = article?.title_en || '';
+  ge('f-art-exc-ar').value    = article?.excerpt_ar || '';
+  ge('f-art-exc-en').value    = article?.excerpt_en || '';
+  ge('rte-ar').innerHTML      = article?.content_ar || '';
+  ge('rte-en').innerHTML      = article?.content_en || '';
+  ge('f-art-cat-ar').value    = article?.category_ar || '';
+  ge('f-art-cat-en').value    = article?.category_en || '';
+  ge('f-art-date').value      = article?.date || new Date().toISOString().split('T')[0];
+  ge('f-art-featured').value  = String(article?.featured || 'false');
+  ge('f-art-image').value     = article?.image || '';
+
+  // Populate category select
+  const catSel = ge('f-art-catid');
+  catSel.innerHTML = '<option value="">-- اختر القسم --</option>' +
+    (DB.categories||[]).map(c=>`<option value="${c.id}" ${article?.category_id===c.id?'selected':''}>${esc(c.name_ar)}</option>`).join('');
+
+  // Image preview
+  const prev = ge('art-img-prev');
+  if (article?.image) { prev.src = '../' + article.image; prev.style.display = 'block'; }
+  else prev.style.display = 'none';
+
+  // Reset to first tab
+  switchTab('art-tabs', 'art-ar');
+  modalOpen('article');
+}
+
+function saveArticle() {
+  const id = ge('f-art-id').value;
+  const article = {
+    id: id || String(Date.now()),
+    title_ar:    gv('f-art-title-ar'),
+    title_en:    gv('f-art-title-en'),
+    excerpt_ar:  gv('f-art-exc-ar'),
+    excerpt_en:  gv('f-art-exc-en'),
+    content_ar:  ge('rte-ar').innerHTML,
+    content_en:  ge('rte-en').innerHTML,
+    category_ar: gv('f-art-cat-ar'),
+    category_en: gv('f-art-cat-en'),
+    category_id: gv('f-art-catid'),
+    date:        gv('f-art-date'),
+    featured:    gv('f-art-featured') === 'true',
+    image:       gv('f-art-image'),
+    slug:        slugify(gv('f-art-title-en') || gv('f-art-title-ar'))
+  };
+  if (!DB.articles) DB.articles = [];
+  if (id) {
+    const idx = DB.articles.findIndex(a => a.id === id);
+    if (idx > -1) DB.articles[idx] = article; else DB.articles.unshift(article);
+  } else {
+    DB.articles.unshift(article);
+  }
+  dbSave();
+  modalClose('article');
+  if (currentSection === 'articles') renderArticles();
+  else if (currentSection === 'overview') renderOverview();
+}
+
+// ── Book link type toggle ─────────────────────
+function toggleBookLinkType() {
+  const type = ge('f-bk-link-type')?.value;
+  ge('amazon-fields').style.display = type === 'amazon' ? '' : 'none';
+  ge('free-fields').style.display   = type === 'free'   ? '' : 'none';
+}
+
+// ── Book Modal ────────────────────────────────
+function openBookModal(book) {
+  ge('modal-book-title').textContent = book ? 'تعديل كتاب' : 'إضافة كتاب جديد';
+  ge('f-bk-id').value    = book?.id || '';
+  ge('f-bk-ta').value    = book?.title_ar || '';
+  ge('f-bk-te').value    = book?.title_en || '';
+  ge('f-bk-sa').value    = book?.subtitle_ar || '';
+  ge('f-bk-se').value    = book?.subtitle_en || '';
+  ge('f-bk-da').value    = book?.description_ar || '';
+  ge('f-bk-de').value    = book?.description_en || '';
+  ge('f-bk-amz').value   = book?.amazon_url || '';
+  ge('f-bk-price').value = book?.price || '';
+  ge('f-bk-ext').value   = book?.external_url || '';
+  ge('f-bk-avail').value = String(book?.available !== false);
+  ge('f-bk-cover').value = book?.cover || '';
+  // Set link type
+  const lt = ge('f-bk-link-type');
+  if (book?.external_url) lt.value = 'free';
+  else if (book?.amazon_url) lt.value = 'amazon';
+  else lt.value = 'none';
+  toggleBookLinkType();
+
+  const prev = ge('bk-img-prev');
+  if (book?.cover) { prev.src = '../' + book.cover; prev.style.display = 'block'; }
+  else prev.style.display = 'none';
+
+  switchTab('bk-tabs', 'bk-ar');
+  modalOpen('book');
+}
+
+function saveBook() {
+  const id = ge('f-bk-id').value;
+  const linkType = ge('f-bk-link-type').value;
+  const book = {
+    id:             id || String(Date.now()),
+    title_ar:       gv('f-bk-ta'),
+    title_en:       gv('f-bk-te'),
+    subtitle_ar:    gv('f-bk-sa'),
+    subtitle_en:    gv('f-bk-se'),
+    description_ar: gv('f-bk-da'),
+    description_en: gv('f-bk-de'),
+    amazon_url:     linkType === 'amazon' ? gv('f-bk-amz') : '',
+    external_url:   linkType === 'free'   ? gv('f-bk-ext') : '',
+    price:          linkType === 'amazon' ? gv('f-bk-price') : '',
+    available:      gv('f-bk-avail') === 'true',
+    cover:          gv('f-bk-cover')
+  };
+  if (!DB.books) DB.books = [];
+  if (id) {
+    const idx = DB.books.findIndex(b => b.id === id);
+    if (idx > -1) DB.books[idx] = book; else DB.books.unshift(book);
+  } else {
+    DB.books.unshift(book);
+  }
+  dbSave();
+  modalClose('book');
+  if (currentSection === 'books') renderBooks();
+}
+
+// ── Category Modal ────────────────────────────
+function openCatModal(cat) {
+  ge('f-cat-id').value = cat?.id || '';
+  ge('f-cat-ar').value = cat?.name_ar || '';
+  ge('f-cat-en').value = cat?.name_en || '';
+  modalOpen('cat');
+}
+
+function saveCat() {
+  const id = ge('f-cat-id').value;
+  const cat = {
+    id:      id || String(Date.now()),
+    name_ar: gv('f-cat-ar'),
+    name_en: gv('f-cat-en')
+  };
+  if (!DB.categories) DB.categories = [];
+  if (id) {
+    const idx = DB.categories.findIndex(c => c.id === id);
+    if (idx > -1) DB.categories[idx] = cat; else DB.categories.push(cat);
+  } else {
+    DB.categories.push(cat);
+  }
+  dbSave();
+  modalClose('cat');
+  renderCategories();
+}
+
+// ── Delete ────────────────────────────────────
+function confirmDelete(type, id) {
+  pendingDeleteFn = () => {
+    if (type === 'article')  DB.articles   = (DB.articles||[]).filter(a => a.id !== id);
+    else if (type === 'book') DB.books     = (DB.books||[]).filter(b => b.id !== id);
+    else if (type === 'cat')  DB.categories= (DB.categories||[]).filter(c => c.id !== id);
+    dbSave();
+    modalClose('del');
+    if (type === 'article') renderArticles();
+    else if (type === 'book') renderBooks();
+    else renderCategories();
+  };
+  modalOpen('del');
+}
+
+// ── Event delegation for dynamic content ──────
+function bindEditBtns() {
+  const mc = ge('main-content');
+  mc.querySelectorAll('[data-edit-art]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const art = DB.articles?.find(a => a.id === btn.dataset.editArt);
+      if (art) openArticleModal(art);
+    });
+  });
+  mc.querySelectorAll('[data-del-art]').forEach(btn => {
+    btn.addEventListener('click', () => confirmDelete('article', btn.dataset.delArt));
+  });
+  mc.querySelectorAll('[data-edit-bk]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bk = DB.books?.find(b => b.id === btn.dataset.editBk);
+      if (bk) openBookModal(bk);
+    });
+  });
+  mc.querySelectorAll('[data-del-bk]').forEach(btn => {
+    btn.addEventListener('click', () => confirmDelete('book', btn.dataset.delBk));
+  });
+  mc.querySelectorAll('[data-edit-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = DB.categories?.find(c => c.id === btn.dataset.editCat);
+      if (cat) openCatModal(cat);
+    });
+  });
+  mc.querySelectorAll('[data-del-cat]').forEach(btn => {
+    btn.addEventListener('click', () => confirmDelete('cat', btn.dataset.delCat));
+  });
+}
+
+// ── Utilities ─────────────────────────────────
+function ge(id) { return document.getElementById(id); }
+function gv(id) { const el = ge(id); return el ? (el.value || '').trim() : ''; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function slugify(s) { return (s||'').toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\u0600-\u06FF-]/g,'').substring(0,60); }
+
+function showToast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('up')));
+  setTimeout(() => { el.classList.remove('up'); setTimeout(() => el.remove(), 350); }, 2800);
+}
+
+
+// ── About Rich Editor ─────────────────────────
+function galleryItemHtml(item = {}, idx = 0) {
+  return `<div class="gallery-admin-item" data-gallery-item>
+    <div class="gallery-admin-media">
+      ${item.image ? `<img src="../${item.image}" alt="">` : `<div class="gallery-admin-ph">صورة</div>`}
+      <input type="hidden" data-g-image value="${esc(item.image || '')}">
+      <input type="file" accept="image/*" data-g-file>
+    </div>
+    <div class="gallery-admin-fields">
+      <div class="fr">
+        <div class="fg"><label class="fl">عنوان التجربة (عربي)</label><input class="fi" data-g-title-ar dir="rtl" value="${esc(item.title_ar || '')}"></div>
+        <div class="fg"><label class="fl">Experience title (English)</label><input class="fi" data-g-title-en dir="ltr" value="${esc(item.title_en || '')}"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">القصة / النبذة (عربي)</label><textarea class="fi" data-g-story-ar rows="4" dir="rtl">${esc(item.story_ar || '')}</textarea></div>
+        <div class="fg"><label class="fl">Story / note (English)</label><textarea class="fi" data-g-story-en rows="4" dir="ltr">${esc(item.story_en || '')}</textarea></div>
+      </div>
+      <button class="ibtn red" type="button" data-g-remove>حذف هذه الصورة</button>
+    </div>
+  </div>`;
+}
+function bindGalleryEditor() {
+  ge('btn-add-gallery')?.addEventListener('click', () => {
+    ge('about-gallery-editor').querySelector('.dash-empty')?.remove();
+    ge('about-gallery-editor').insertAdjacentHTML('beforeend', galleryItemHtml({}, Date.now()));
+    bindGalleryEditor();
+  }, { once: true });
+  document.querySelectorAll('[data-g-remove]').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => btn.closest('[data-gallery-item]')?.remove());
+  });
+  document.querySelectorAll('[data-g-file]').forEach(input => {
+    if (input.dataset.bound) return;
+    input.dataset.bound = '1';
+    input.addEventListener('change', function() {
+      const file = this.files[0];
+      if (!file) return;
+      const item = this.closest('[data-gallery-item]');
+      const hidden = item.querySelector('[data-g-image]');
+      const path = 'assets/images/' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9.]/g,'_');
+      hidden.value = path;
+      const reader = new FileReader();
+      reader.onload = e => {
+        item.querySelector('.gallery-admin-media img')?.remove();
+        item.querySelector('.gallery-admin-media').insertAdjacentHTML('afterbegin', `<img src="${e.target.result}" alt="">`);
+        item.querySelector('.gallery-admin-ph')?.remove();
+      };
+      reader.readAsDataURL(file);
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('path', path);
+      fd.append('token', sessionStorage.getItem('bzt')||'');
+      fetch('../api/upload.php', { method:'POST', body:fd }).catch(()=>{});
+    });
+  });
+}
+function collectGallery() {
+  return Array.from(document.querySelectorAll('[data-gallery-item]')).map(item => ({
+    image: item.querySelector('[data-g-image]')?.value.trim() || '',
+    title_ar: item.querySelector('[data-g-title-ar]')?.value.trim() || '',
+    title_en: item.querySelector('[data-g-title-en]')?.value.trim() || '',
+    story_ar: item.querySelector('[data-g-story-ar]')?.value.trim() || '',
+    story_en: item.querySelector('[data-g-story-en]')?.value.trim() || ''
+  })).filter(item => item.image || item.title_ar || item.title_en || item.story_ar || item.story_en);
+}
+function renderSAbout() {
+  const s = DB.settings || {};
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">محتوى صفحة "إعرف عني"</div>
+      <p style="color:var(--warm-mid);font-size:.83rem;margin-bottom:20px;">
+        الصفحة الجديدة مبنية كتجربة تفاعلية لعبدالعزيز. استخدم هذا المحرر للنصوص الإضافية عند الحاجة، واستخدم المعرض أدناه لإضافة الصور وقصصها.
+      </p>
+      <div class="tabs" id="abt-pg-tabs">
+        <button class="tab-btn on" data-tab="abt-pg-ar">عربي 🇸🇦</button>
+        <button class="tab-btn" data-tab="abt-pg-en">English 🇬🇧</button>
+      </div>
+      <div class="tc on" id="abt-pg-ar">
+        <div class="fg"><label class="fl">المحتوى (عربي)</label>
+          <div class="rte-bar" id="abt-rte-ar-bar">
+            <button class="rte-btn" data-cmd="bold" data-ed="abt-rte-ar"><b>B</b></button>
+            <button class="rte-btn" data-cmd="italic" data-ed="abt-rte-ar"><i>I</i></button>
+            <button class="rte-btn" data-cmd="underline" data-ed="abt-rte-ar"><u>U</u></button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h2" data-ed="abt-rte-ar">H2</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h3" data-ed="abt-rte-ar">H3</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="p" data-ed="abt-rte-ar">¶</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="justifyRight" data-ed="abt-rte-ar">⇒</button>
+            <button class="rte-btn" data-cmd="justifyCenter" data-ed="abt-rte-ar">≡</button>
+            <button class="rte-btn" data-cmd="justifyLeft" data-ed="abt-rte-ar">⇐</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="insertUnorderedList" data-ed="abt-rte-ar">• قائمة</button>
+            <button class="rte-btn" data-cmd="insertOrderedList" data-ed="abt-rte-ar">1. مرقم</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-action="link" data-ed="abt-rte-ar">🔗 رابط</button>
+            <button class="rte-btn" data-action="image" data-ed="abt-rte-ar">🖼 صورة</button>
+            <button class="rte-btn" data-action="video" data-ed="abt-rte-ar">▶ فيديو</button>
+          </div>
+          <div class="rte-body" id="abt-rte-ar" contenteditable="true" dir="rtl" spellcheck="false" style="min-height:380px;"></div>
+        </div>
+      </div>
+      <div class="tc" id="abt-pg-en">
+        <div class="fg"><label class="fl">Content (English)</label>
+          <div class="rte-bar" id="abt-rte-en-bar">
+            <button class="rte-btn" data-cmd="bold" data-ed="abt-rte-en"><b>B</b></button>
+            <button class="rte-btn" data-cmd="italic" data-ed="abt-rte-en"><i>I</i></button>
+            <button class="rte-btn" data-cmd="underline" data-ed="abt-rte-en"><u>U</u></button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h2" data-ed="abt-rte-en">H2</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="h3" data-ed="abt-rte-en">H3</button>
+            <button class="rte-btn" data-cmd="formatBlock" data-val="p" data-ed="abt-rte-en">¶</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="justifyLeft" data-ed="abt-rte-en">⇐</button>
+            <button class="rte-btn" data-cmd="justifyCenter" data-ed="abt-rte-en">≡</button>
+            <button class="rte-btn" data-cmd="justifyRight" data-ed="abt-rte-en">⇒</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-cmd="insertUnorderedList" data-ed="abt-rte-en">• List</button>
+            <button class="rte-btn" data-cmd="insertOrderedList" data-ed="abt-rte-en">1. List</button>
+            <span class="rte-sep"></span>
+            <button class="rte-btn" data-action="link" data-ed="abt-rte-en">🔗 Link</button>
+            <button class="rte-btn" data-action="image" data-ed="abt-rte-en">🖼 Image</button>
+            <button class="rte-btn" data-action="video" data-ed="abt-rte-en">▶ Video</button>
+          </div>
+          <div class="rte-body" id="abt-rte-en" contenteditable="true" dir="ltr" spellcheck="false" style="min-height:380px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">معرض التجارب والصور</div>
+      <p style="color:var(--warm-mid);font-size:.83rem;margin-bottom:18px;">
+        أضف صور زياراتك ومعايشاتك ودوراتك ومحاضراتك، واكتب تحت كل صورة نبذة أو قصة قصيرة.
+      </p>
+      <div id="about-gallery-editor" class="gallery-admin-list">
+        ${(s.about_gallery || []).map((item, idx) => galleryItemHtml(item, idx)).join('') || `<div class="dash-empty">لا توجد صور بعد. اضغط إضافة صورة.</div>`}
+      </div>
+      <button class="ibtn" type="button" id="btn-add-gallery" style="margin-top:12px;">+ إضافة صورة تجربة</button>
+    </div>
+    <button class="btn btn-fill" id="btn-save-sabout" style="padding:11px 36px;">حفظ المحتوى ✓</button>`;
+
+  // Load existing content
+  ge('abt-rte-ar').innerHTML = s.about_content_ar || `<p>${esc(s.about_ar||'')}</p>`;
+  ge('abt-rte-en').innerHTML = s.about_content_en || `<p>${esc(s.about_en||'')}</p>`;
+
+  initTabs('abt-pg-tabs');
+  initRTE('abt-rte-ar-bar', 'abt-rte-ar');
+  initRTE('abt-rte-en-bar', 'abt-rte-en');
+  bindGalleryEditor();
+
+  ge('btn-save-sabout').addEventListener('click', () => {
+    if (!DB.settings) DB.settings = {};
+    DB.settings.about_content_ar = ge('abt-rte-ar').innerHTML;
+    DB.settings.about_content_en = ge('abt-rte-en').innerHTML;
+    DB.settings.about_gallery = collectGallery();
+    dbSave();
+  });
+}
+
+// ── Ticker Editor ─────────────────────────────
+function renderSTicker() {
+  const s = DB.settings || {};
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">الشريط المتحرك</div>
+      <p style="color:var(--warm-mid);font-size:.83rem;margin-bottom:20px;">
+        نص الشريط المتحرك الذي يظهر في الصفحة الرئيسية. اتركه فارغاً للنص الافتراضي.
+      </p>
+      <div class="fg">
+        <label class="fl">نص الشريط (عربي)</label>
+        <input id="tk-ar" class="fi" dir="rtl" value="${esc(s.ticker_ar||'')}" placeholder="اكتشاف المواهب ✦ تطوير اللاعبين ✦ ...">
+        <small style="color:var(--warm-dark);font-size:.75rem;margin-top:6px;display:block;">استخدم ✦ أو | للفصل بين العبارات</small>
+      </div>
+      <div class="fg">
+        <label class="fl">Ticker Text (English)</label>
+        <input id="tk-en" class="fi" dir="ltr" value="${esc(s.ticker_en||'')}" placeholder="Talent Identification ✦ Player Development ✦ ...">
+      </div>
+      <button class="btn btn-fill" id="btn-save-sticker" style="padding:11px 36px;margin-top:8px;">حفظ ✓</button>
+    </div>`;
+
+  ge('btn-save-sticker').addEventListener('click', () => {
+    if (!DB.settings) DB.settings = {};
+    DB.settings.ticker_ar = gv('tk-ar');
+    DB.settings.ticker_en = gv('tk-en');
+    dbSave();
+  });
+}
+
+// ── Popup Editor ──────────────────────────────
+function renderSPopup() {
+  const s = DB.settings || {};
+  const popup = s.popup || {};
+  const notif = s.new_article_bar || {};
+  ge('main-content').innerHTML = `
+    <div class="a-card">
+      <div class="a-card-title">شريط إشعار المقال الجديد</div>
+      <p style="color:var(--warm-mid);font-size:.83rem;margin-bottom:20px;">
+        يظهر أعلى الموقع إذا كان هناك مقال عليه علامة is_new: true. يمكن للزائر إغلاقه خلال الجلسة.
+      </p>
+      <div class="fg">
+        <label class="fl">الحالة</label>
+        <div class="tog-wrap">
+          <label class="tog"><input type="checkbox" id="nb-enabled" ${notif.enabled !== false ? 'checked' : ''}><span class="tog-sl"></span></label>
+          <span id="nb-enabled-lbl" style="font-size:.84rem;color:var(--warm-mid);">${notif.enabled !== false ? 'مفعّل' : 'معطّل'}</span>
+        </div>
+      </div>
+    </div>
+    <div class="a-card">
+      <div class="a-card-title">إعدادات البوب أب</div>
+      <p style="color:var(--warm-mid);font-size:.83rem;margin-bottom:20px;">
+        رسالة منبثقة تظهر للزوار مرة واحدة في كل جلسة. يمكن تفعيلها أو إيقافها.
+      </p>
+      <div class="fg">
+        <label class="fl">الحالة</label>
+        <div class="tog-wrap">
+          <label class="tog"><input type="checkbox" id="pp-enabled" ${popup.enabled?'checked':''}><span class="tog-sl"></span></label>
+          <span id="pp-enabled-lbl" style="font-size:.84rem;color:var(--warm-mid);">${popup.enabled?'مفعّل':'معطّل'}</span>
+        </div>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">تأخير الظهور (ثوانٍ)</label>
+          <input type="number" id="pp-delay" class="fi" value="${popup.delay||2}" min="0" max="30">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">نص الرسالة (عربي)</label>
+        <textarea id="pp-msg-ar" class="fi" rows="4" dir="rtl" placeholder="اكتب رسالتك أو إعلانك هنا...">${esc(popup.message_ar||'')}</textarea>
+      </div>
+      <div class="fg">
+        <label class="fl">Message (English)</label>
+        <textarea id="pp-msg-en" class="fi" rows="4" dir="ltr" placeholder="Write your announcement here...">${esc(popup.message_en||'')}</textarea>
+      </div>
+      <div class="fg">
+        <label class="fl">صورة البوب أب (اختياري)</label>
+        <div class="upzone"><input type="file" id="pp-img-file" accept="image/*"><div class="upzone-txt">📁 انقر لرفع صورة (تظهر في أعلى الرسالة)</div></div>
+        <input type="hidden" id="pp-img-val" value="${esc(popup.image||'')}">
+        <img id="pp-img-prev" class="up-prev" ${popup.image?`src="../${popup.image}" style="display:block;"`:''}>
+      </div>
+      <button class="btn btn-fill" id="btn-save-spopup" style="padding:11px 36px;margin-top:8px;">حفظ ✓</button>
+    </div>`;
+
+  ge('pp-enabled').addEventListener('change', e => {
+    ge('pp-enabled-lbl').textContent = e.target.checked ? 'مفعّل' : 'معطّل';
+  });
+  ge('nb-enabled').addEventListener('change', e => {
+    ge('nb-enabled-lbl').textContent = e.target.checked ? 'مفعّل' : 'معطّل';
+  });
+  initUpload('pp-img-file', 'pp-img-prev', 'pp-img-val');
+
+  ge('btn-save-spopup').addEventListener('click', () => {
+    if (!DB.settings) DB.settings = {};
+    DB.settings.popup = {
+      enabled:    ge('pp-enabled').checked,
+      delay:      parseInt(ge('pp-delay').value||'2', 10),
+      message_ar: ge('pp-msg-ar').value,
+      message_en: ge('pp-msg-en').value,
+      image:      gv('pp-img-val')
+    };
+    DB.settings.new_article_bar = {
+      enabled: ge('nb-enabled').checked
+    };
+    dbSave();
+  });
+}
+
+// ── Wire up all static buttons ─────────────────
+function wireButtons() {
+  // Login
+  ge('li-btn').addEventListener('click', doLogin);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && ge('login-screen').style.display !== 'none') doLogin();
+  });
+
+  // Logout & site link
+  ge('nav-logout').addEventListener('click', () => {
+    sessionStorage.removeItem('bzt'); location.reload();
+  });
+  ge('nav-site').addEventListener('click', () => window.open('../index.html','_blank'));
+  ge('btn-site').addEventListener('click', () => window.open('../index.html','_blank'));
+
+  // Nav buttons
+  ['overview','articles','categories','books','sabout','sgeneral','sticker','spopup','ssocial','ssec'].forEach(name => {
+    ge('nav-' + name)?.addEventListener('click', () => goSection(name));
+  });
+
+  // Add button
+  ge('btn-add').addEventListener('click', () => {
+    if (currentSection === 'articles') openArticleModal(null);
+    else if (currentSection === 'books') openBookModal(null);
+  });
+
+  // Article modal
+  ge('modal-article-close').addEventListener('click', () => modalClose('article'));
+  ge('modal-article-cancel').addEventListener('click', () => modalClose('article'));
+  ge('modal-article-save').addEventListener('click', saveArticle);
+
+  // Book modal
+  ge('modal-book-close').addEventListener('click', () => modalClose('book'));
+  ge('modal-book-cancel').addEventListener('click', () => modalClose('book'));
+  ge('modal-book-save').addEventListener('click', saveBook);
+
+  // Category modal
+  ge('modal-cat-close').addEventListener('click', () => modalClose('cat'));
+  ge('modal-cat-cancel').addEventListener('click', () => modalClose('cat'));
+  ge('modal-cat-save').addEventListener('click', saveCat);
+
+  // Delete modal
+  ge('modal-del-close').addEventListener('click', () => modalClose('del'));
+  ge('modal-del-cancel').addEventListener('click', () => modalClose('del'));
+  ge('modal-del-confirm').addEventListener('click', () => {
+    if (pendingDeleteFn) { pendingDeleteFn(); pendingDeleteFn = null; }
+  });
+
+  // Tabs
+  initTabs('art-tabs');
+  initTabs('bk-tabs');
+
+  // RTEs
+  initRTE('rte-ar-bar', 'rte-ar');
+  initRTE('rte-en-bar', 'rte-en');
+
+  // File uploads
+  initUpload('art-file', 'art-img-prev', 'f-art-image');
+  initUpload('bk-file', 'bk-img-prev', 'f-bk-cover');
+}
+
+// ── Bootstrap ─────────────────────────────────
+(async function init() {
+  await dbLoad();
+  wireButtons();
+  if (sessionStorage.getItem('bzt')) {
+    ge('login-screen').style.display = 'none';
+    ge('dashboard').style.display = 'block';
+    goSection('overview');
+  }
+})();
+</script>
+</body>
+</html>

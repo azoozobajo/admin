@@ -1,0 +1,153 @@
+{
+  "settings": {
+    "site_name_ar": "باجوزون",
+    "site_name_en": "BajoZone",
+    "tagline_ar": "منصة اكتشاف وتطوير المواهب في كرة القدم",
+    "tagline_en": "Football Talent Identification & Development Platform",
+    "about_ar": "أنا عبدالعزيز باجخيف، أكتب في BajoZone من نقطة التقاء العلم بالميدان: علوم الرياضة، اكتشاف المواهب، تطوير اللاعبين، وتجارب كرة القدم في الفئات السنية. هذه المساحة ليست سيرة ذاتية، بل قصة معرفة وتجربة وتحليل.",
+    "about_en": "I am Abdulaziz Bajkhaif. Through BajoZone, I write where sports science meets the field: talent identification, player development, youth football, and lived football experiences. This is not a resume page; it is a story of learning, observation, and analysis.",
+    "about_image": "",
+    "logo": "assets/images/logo-bajo.png",
+    "favicon": "assets/images/logo-bajo.png",
+    "social": {
+      "whatsapp": {
+        "value": "",
+        "visible": false
+      },
+      "email": {
+        "value": "",
+        "visible": false
+      },
+      "phone": {
+        "value": "",
+        "visible": false
+      },
+      "snapchat": {
+        "value": "",
+        "visible": false
+      },
+      "tiktok": {
+        "value": "",
+        "visible": false
+      },
+      "facebook": {
+        "value": "",
+        "visible": false
+      },
+      "instagram": {
+        "value": "",
+        "visible": false
+      },
+      "twitter": {
+        "value": "",
+        "visible": false
+      }
+    },
+    "ticker_ar": "اكتشاف المواهب ✦ تطوير اللاعبين ✦ كشافة كرة القدم ✦ علوم الرياضة ✦ BajoZone",
+    "ticker_en": "Talent Identification ✦ Player Development ✦ Football Scouting ✦ Sports Science ✦ BajoZone",
+    "about_content_ar": "",
+    "about_content_en": "",
+    "about_gallery": [],
+    "popup": {
+      "enabled": true,
+      "delay": 2,
+      "message_ar": "مرحباً بك في باجوزون — منصة المحتوى الرائد في اكتشاف وتطوير المواهب الكروية.",
+      "message_en": "Welcome to BajoZone — your platform for football talent discovery and development.",
+      "image": "assets/images/logo-bajo.png"
+    },
+    "new_article_bar": {
+      "enabled": true
+    }
+  },
+  "categories": [
+    {
+      "id": "cat1",
+      "name_ar": "علم الكشف",
+      "name_en": "Talent Science"
+    },
+    {
+      "id": "cat2",
+      "name_ar": "نماذج التطوير",
+      "name_en": "Development Models"
+    },
+    {
+      "id": "cat3",
+      "name_ar": "التحليل والتقييم",
+      "name_en": "Analysis & Assessment"
+    },
+    {
+      "id": "cat4",
+      "name_ar": "الكشافة الميدانية",
+      "name_en": "Field Scouting"
+    }
+  ],
+  "articles": [
+    {
+      "id": "a1",
+      "slug": "talent-identification-basics",
+      "title_ar": "أسس اكتشاف المواهب في كرة القدم الحديثة",
+      "title_en": "Fundamentals of Football Talent Identification",
+      "category_id": "cat1",
+      "category_ar": "علم الكشف",
+      "category_en": "Talent Science",
+      "excerpt_ar": "يُعدّ اكتشاف المواهب ركيزةً أساسيةً في بناء كرة القدم الحديثة، إذ يتجاوز مجرد رصد الموهبة الخام إلى فهم عميق للمؤشرات البيولوجية والنفسية والتقنية التي تميز اللاعب الاستثنائي.",
+      "excerpt_en": "Talent identification is a cornerstone of modern football, going beyond raw talent spotting to a deep understanding of biological, psychological, and technical indicators.",
+      "content_ar": "<h2>مقدمة في علم الكشف</h2><p>يُعدّ اكتشاف المواهب ركيزةً أساسيةً في بناء كرة القدم الحديثة. لم يعد الأمر مقتصراً على رصد اللاعب الذي يتألق في ملعب الحي، بل تحوّل إلى علم منهجي دقيق يجمع بين الأدوات الكمية والنوعية.</p><h2>المؤشرات الأساسية للموهبة</h2><p>تشمل المؤشرات التي يرصدها الكشافون المحترفون: القدرات البدنية كالسرعة والمرونة، والمهارات التقنية كالتحكم بالكرة والتمرير، فضلاً عن الذكاء التكتيكي والثبات النفسي تحت الضغط.</p><blockquote>الموهبة الحقيقية لا تُرى فحسب، بل تُقاس وتُحلَّل وتُطوَّر بمنهجية علمية صارمة.</blockquote><h2>دور السياق في الكشف</h2><p>من أبرز ما توصل إليه الباحثون أن الموهبة ليست ثابتة؛ فاللاعب الذي يظهر في سياق تدريبي ضعيف قد يبدو أقل إمكانات من نظيره المحظوظ ببيئة أفضل. لذا يُركز الكشاف الحديث على قابلية التطوير لا الأداء الآني فحسب.</p>",
+      "content_en": "<h2>Introduction to Talent Science</h2><p>Talent identification has become a cornerstone of modern football. It's no longer just about spotting a kid lighting up a local pitch — it's evolved into a systematic science combining quantitative and qualitative tools.</p><h2>Core Talent Indicators</h2><p>Professional scouts look for physical capacities like speed and agility, technical skills like ball control and passing, as well as tactical intelligence and psychological resilience under pressure.</p><blockquote>True talent is not just seen — it is measured, analyzed, and developed with rigorous scientific methodology.</blockquote><h2>The Role of Context</h2><p>Researchers have found that talent is not fixed. A player appearing in a poor training environment may seem less capable than one lucky enough to be in a better setup. Modern scouts focus on developmental potential, not just current performance.</p>",
+      "image": "",
+      "date": "2024-12-01",
+      "featured": true
+    },
+    {
+      "id": "a2",
+      "slug": "dmsp-model",
+      "title_ar": "نموذج DMSP وتطبيقاته في تطوير اللاعبين الشباب",
+      "title_en": "The DMSP Model and Its Applications in Youth Player Development",
+      "category_id": "cat2",
+      "category_ar": "نماذج التطوير",
+      "category_en": "Development Models",
+      "excerpt_ar": "نموذج التطوير الرياضي متعدد المسارات (DMSP) من أبرز الأطر العلمية الحديثة التي تُعيد تشكيل فهمنا لمسيرة اللاعب من طفولته حتى الاحتراف.",
+      "excerpt_en": "The Developmental Model of Sport Participation (DMSP) is one of the most prominent modern frameworks reshaping our understanding of a player's journey from childhood to professionalism.",
+      "content_ar": "<h2>نموذج DMSP</h2><p>طوّر الباحث جان كوتيه هذا النموذج الذي يُقسّم المسيرة الرياضية إلى مراحل متتالية: مرحلة التجريب في سن مبكرة، ثم مرحلة التخصص، وصولاً إلى مرحلة الاستثمار الكامل للموهبة.</p><h2>مراحل النموذج</h2><p>تبدأ المرحلة الأولى (التجريب) بين سن 6-12 سنة، حيث يُشجَّع الطفل على ممارسة رياضات متعددة دون تخصص مبكر. تليها مرحلة التخصص (13-15 سنة) حيث تبدأ الاهتمامات بالتبلور. أخيراً مرحلة الاستثمار (16+ سنة) حيث يتفرغ اللاعب للرياضة الواحدة.</p><h2>التطبيق في كرة القدم</h2><p>تبنّت أكاديميات عديدة في أوروبا هذا النموذج، وأثبتت الدراسات أن اللاعبين الذين مرّوا بمرحلة تجريب صحيحة كانوا أكثر إبداعاً وقدرةً على التكيف في مراحل لاحقة.</p>",
+      "content_en": "<h2>The DMSP Framework</h2><p>Developed by researcher Jean Côté, this model divides the athletic career into successive stages: an early sampling phase, a specializing phase, and finally an investment phase.</p><h2>Model Stages</h2><p>The first stage (Sampling) spans ages 6-12, where children are encouraged to try multiple sports without early specialization. Next comes Specializing (ages 13-15) where interests begin to crystallize. Finally, the Investment phase (16+) where the player commits fully to one sport.</p><h2>Application in Football</h2><p>Many European academies have adopted this model, and studies show that players who experienced a proper sampling period were more creative and adaptable in later stages.</p>",
+      "image": "",
+      "date": "2024-11-15",
+      "featured": true
+    },
+    {
+      "id": "a3",
+      "slug": "scouting-report-writing",
+      "title_ar": "كيف تكتب تقرير كشف احترافي — دليل عملي شامل",
+      "title_en": "How to Write a Professional Scouting Report — A Practical Guide",
+      "category_id": "cat4",
+      "category_ar": "الكشافة الميدانية",
+      "category_en": "Field Scouting",
+      "excerpt_ar": "التقرير الكشفي الاحترافي هو لغة التواصل بين الكشاف والإدارة الفنية. في هذا المقال نستعرض مكوناته الأساسية ومنهجية كتابته بشكل علمي ودقيق.",
+      "excerpt_en": "The professional scouting report is the language of communication between the scout and technical management. This article reviews its core components and the methodology for writing it scientifically.",
+      "content_ar": "<h2>ما هو التقرير الكشفي؟</h2><p>التقرير الكشفي وثيقة منهجية تُلخّص مشاهدة الكشاف للاعب في سياق تنافسي أو تدريبي، وتُقدّم تقييماً موضوعياً لمستواه الراهن وإمكاناته المستقبلية.</p><h2>الأقسام الأساسية</h2><p>يشمل التقرير الاحترافي: البيانات الشخصية للاعب، المعطيات التقنية والتكتيكية، التقييم البدني، المعطيات النفسية والسلوكية، وأخيراً التوصية النهائية.</p><h2>أخطاء شائعة يجب تجنبها</h2><p>من أبرز الأخطاء: الاعتماد الكلي على مباراة واحدة، الخلط بين الأداء الآني وإمكانات التطوير، وإغفال التأثير السياقي كجودة الخصم وظروف الملعب.</p>",
+      "content_en": "<h2>What Is a Scouting Report?</h2><p>A scouting report is a systematic document that summarizes the scout's observation of a player in a competitive or training context, providing an objective assessment of current level and future potential.</p><h2>Core Sections</h2><p>A professional report includes: player personal data, technical and tactical metrics, physical assessment, psychological and behavioral observations, and a final recommendation.</p><h2>Common Mistakes to Avoid</h2><p>Key mistakes include: relying entirely on a single match, confusing current performance with developmental potential, and ignoring contextual factors like opponent quality and pitch conditions.</p>",
+      "image": "",
+      "date": "2024-10-20",
+      "featured": false
+    }
+  ],
+  "books": [
+    {
+      "id": "b1",
+      "title_ar": "صراع المواهب",
+      "title_en": "The Talent Struggle",
+      "subtitle_ar": "دليل شامل في اكتشاف وتطوير المواهب الكروية",
+      "subtitle_en": "A Comprehensive Guide to Football Talent Identification & Development",
+      "description_ar": "مرجع أكاديمي وعملي متكامل يغطي مسيرة المواهب الكروية من الناشئين حتى الاحتراف، مبني على أحدث الأطر العلمية العالمية كـ DMSP وLTAD وFTEM، ويجمع بين التحليل النظري والتطبيق الميداني الحقيقي.",
+      "description_en": "A comprehensive academic and practical reference covering football talent journeys from youth to professional level, built on the latest global scientific frameworks including DMSP, LTAD, and FTEM, combining theoretical analysis with real field application.",
+      "cover": "",
+      "amazon_url": "https://www.amazon.com",
+      "price": "99 SAR",
+      "available": true
+    }
+  ],
+  "admin": {
+    "username": "bajo",
+    "password": "BajoZone2025!"
+  }
+}

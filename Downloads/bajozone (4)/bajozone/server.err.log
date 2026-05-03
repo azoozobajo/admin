@@ -1,0 +1,21 @@
+127.0.0.1 - - [03/May/2026 02:31:57] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:21:56] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:21:56] "GET /css/main.css HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:21:56] "GET /assets/images/logo-bajo.png HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:21:56] "GET /js/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:21:57] "GET /data/db.json?t=1777810916828 HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:21:57] code 404, message File not found
+127.0.0.1 - - [03/May/2026 15:21:57] "GET /assets/videos/hero-football.mp4 HTTP/1.1" 404 -
+127.0.0.1 - - [03/May/2026 15:22:31] "GET /admin HTTP/1.1" 301 -
+127.0.0.1 - - [03/May/2026 15:22:32] "GET /admin/ HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:22:32] "GET /css/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [03/May/2026 15:23:01] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 15:23:02] "GET /css/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [03/May/2026 15:23:02] "GET /js/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/May/2026 15:23:02] code 404, message File not found
+127.0.0.1 - - [03/May/2026 15:23:02] "GET /assets/videos/hero-football.mp4 HTTP/1.1" 404 -
+127.0.0.1 - - [03/May/2026 15:28:09] "GET /css/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [03/May/2026 15:28:09] "GET /js/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/May/2026 15:28:09] code 404, message File not found
+127.0.0.1 - - [03/May/2026 15:28:09] "GET /assets/videos/hero-football.mp4 HTTP/1.1" 404 -
+127.0.0.1 - - [03/May/2026 15:28:14] "GET /index.html HTTP/1.1" 304 -
