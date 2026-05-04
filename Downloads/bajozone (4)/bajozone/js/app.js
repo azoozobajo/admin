@@ -1,4 +1,4 @@
-/* ================================================================
+﻿/* ================================================================
    BajoZone — Main Application Engine  v3.0
    5 updates: book pages, remove visits stat, editable ticker,
    popup banner, rich about page
@@ -606,127 +606,6 @@ function getTickerText() {
   return custom || Lang.t('ticker_default');
 }
 
-function initHeroMotion() {
-  const scenes = document.querySelectorAll('[data-motion-scene]');
-  scenes.forEach(scene => {
-    if (scene.dataset.motionReady === 'true') return;
-    scene.dataset.motionReady = 'true';
-    scene.addEventListener('pointermove', e => {
-      const r = scene.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const nx = px - 0.5;
-      const ny = py - 0.5;
-      const x = (px - 0.5) * 18;
-      const y = (py - 0.5) * 18;
-      scene.style.setProperty('--mx', `${x}px`);
-      scene.style.setProperty('--my', `${y}px`);
-      scene.style.setProperty('--nx', nx.toFixed(3));
-      scene.style.setProperty('--ny', ny.toFixed(3));
-      scene.style.setProperty('--rx', `${(0.5 - py) * 7}deg`);
-      scene.style.setProperty('--ry', `${(px - 0.5) * 10}deg`);
-      scene.style.setProperty('--card-rx', `${ny * -12}deg`);
-      scene.style.setProperty('--card-ry', `${nx * 16}deg`);
-      scene.style.setProperty('--deep-x', `${nx * 64}px`);
-      scene.style.setProperty('--deep-y', `${ny * 48}px`);
-      scene.style.setProperty('--spot-x', `${px * 100}%`);
-      scene.style.setProperty('--spot-y', `${py * 100}%`);
-    });
-    scene.addEventListener('pointerleave', () => {
-      scene.style.setProperty('--mx', '0px');
-      scene.style.setProperty('--my', '0px');
-      scene.style.setProperty('--nx', '0');
-      scene.style.setProperty('--ny', '0');
-      scene.style.setProperty('--rx', '0deg');
-      scene.style.setProperty('--ry', '0deg');
-      scene.style.setProperty('--card-rx', '0deg');
-      scene.style.setProperty('--card-ry', '0deg');
-      scene.style.setProperty('--deep-x', '0px');
-      scene.style.setProperty('--deep-y', '0px');
-      scene.style.setProperty('--spot-x', '50%');
-      scene.style.setProperty('--spot-y', '50%');
-    });
-
-    const updateScrollDepth = () => {
-      const r = scene.getBoundingClientRect();
-      const vh = window.innerHeight || document.documentElement.clientHeight || 1;
-      const raw = (vh - r.top) / (vh + r.height);
-      const p = Math.max(0, Math.min(1, raw));
-      scene.style.setProperty('--scroll-p', p.toFixed(3));
-      scene.style.setProperty('--scroll-shift', `${(p - .5) * 120}px`);
-      scene.style.setProperty('--ball-roll', `${p * 620}deg`);
-    };
-    updateScrollDepth();
-    window.addEventListener('scroll', updateScrollDepth, { passive: true });
-    window.addEventListener('resize', updateScrollDepth, { passive: true });
-  });
-}
-
-function initScrollStory() {
-  const items = document.querySelectorAll('.story-step, .story-panel, .story-card, .story-feature');
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.classList.add('in-view');
-    });
-  }, { threshold: 0.22, rootMargin: '0px 0px -10% 0px' });
-  items.forEach((el, i) => {
-    el.style.setProperty('--delay', `${Math.min(i % 5, 4) * 80}ms`);
-    obs.observe(el);
-  });
-
-  const scrolly = document.querySelector('[data-scrolly-story]');
-  if (!scrolly) return;
-  const steps = [...scrolly.querySelectorAll('[data-scene]')];
-  const setScene = scene => {
-    scrolly.dataset.activeScene = scene;
-    scrolly.querySelectorAll('[data-scene-layer]').forEach(layer => {
-      layer.classList.toggle('active', layer.dataset.sceneLayer === scene);
-    });
-    steps.forEach(step => step.classList.toggle('active', step.dataset.scene === scene));
-  };
-  const sceneObs = new IntersectionObserver(entries => {
-    const visible = entries
-      .filter(e => e.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (visible) setScene(visible.target.dataset.scene);
-  }, { threshold: [0.35, 0.55, 0.75], rootMargin: '-18% 0px -34% 0px' });
-  steps.forEach(step => sceneObs.observe(step));
-  setScene(steps[0]?.dataset.scene || 'problem');
-
-  const updateProgress = () => {
-    const r = scrolly.getBoundingClientRect();
-    const total = Math.max(1, r.height - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, -r.top / total));
-    const problem = Math.max(0, Math.min(1, 1 - progress * 2.65));
-    const method = Math.max(0, Math.min(1, 1 - Math.abs(progress - .48) * 3.25));
-    const content = Math.max(0, Math.min(1, (progress - .48) * 2.15));
-    const active = progress < .32 ? 'problem' : progress < .66 ? 'method' : 'content';
-    scrolly.style.setProperty('--scroll-progress', progress.toFixed(3));
-    scrolly.style.setProperty('--problem-o', problem.toFixed(3));
-    scrolly.style.setProperty('--method-o', method.toFixed(3));
-    scrolly.style.setProperty('--content-o', content.toFixed(3));
-    scrolly.style.setProperty('--scene-shift', `${(progress * 2 - 1).toFixed(3)}`);
-    setScene(active);
-    steps.forEach(step => {
-      const sr = step.getBoundingClientRect();
-      const center = sr.top + sr.height / 2;
-      const local = 1 - Math.min(1, Math.abs(center - window.innerHeight / 2) / (window.innerHeight * .55));
-      step.style.setProperty('--step-progress', Math.max(0, local).toFixed(3));
-    });
-  };
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      updateProgress();
-      ticking = false;
-    });
-  };
-  updateProgress();
-  window.addEventListener('scroll', onScroll, { passive: true });
-}
-
 function stripHtml(html = '') {
   return String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -879,724 +758,452 @@ function artCard(a) {
     </article>`;
 }
 
-/* ── HOME ────────────────────────────────────── */
-function renderHome() {
-  const feat   = CMS.list('articles').filter(a => a.featured).slice(0, 3);
-  const bks    = CMS.list('books').slice(0, 3);
-  const artN   = CMS.list('articles').length;
-  const bkN    = CMS.list('books').length;
-  const sub    = Lang.cur === 'ar' ? CMS.s('tagline_ar', Lang.t('heroSub')) : CMS.s('tagline_en', Lang.t('heroSub'));
-  const abt    = Lang.cur === 'ar' ? CMS.s('about_ar', '') : CMS.s('about_en', '');
-  const abtImg = CMS.s('about_image', '');
-  const nameAr = CMS.s('site_name_ar', 'باجوزون');
-  const nameEn = CMS.s('site_name_en', 'BajoZone');
-  const ticker = getTickerText();
+/* ── HERO CINEMA V3 ─────────────────────────────── */
+function initHeroCinema() {
+  const wrapper = document.getElementById('hc-wrapper');
+  if (!wrapper) return;
+  const hero = document.getElementById('hero-cinema');
+  const videos = [...wrapper.querySelectorAll('[data-hc-video]')];
+  const copies = [...wrapper.querySelectorAll('[data-hc-copy]')];
+  const progressFill = document.getElementById('hc-progress-fill');
+  const progressText = document.getElementById('hc-progress-text');
+  const sceneLabel = document.getElementById('hc-scene-label');
+  const hint = document.getElementById('hc-scroll-hint');
+  const zoneCount = videos.length;
+  let activeVideoIndex = 0;
+  let sceneProgress = 0;
+  let targetProgress = 0;
+  let lastScrollProgress = 0;
+  let scrollOverrideUntil = 0;
+
+  videos.forEach(video => {
+    video.muted = true;
+    video.playsInline = true;
+    video.loop = false;
+    video.setAttribute('preload', 'auto');
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.load();
+    video.addEventListener('loadedmetadata', () => {
+      const target = Number(video.dataset.targetTime || 0);
+      if (Number.isFinite(target)) video.currentTime = target;
+    }, { once: true });
+    video.addEventListener('loadeddata', () => {
+      if (!video.dataset.targetTime) video.currentTime = 0.001;
+    }, { once: true });
+    video.addEventListener('ended', () => {
+      const index = videos.indexOf(video);
+      if (index !== activeVideoIndex) return;
+      const nextIndex = (index + 1) % zoneCount;
+      targetProgress = nextIndex / zoneCount;
+      sceneProgress = targetProgress;
+      updateScene(sceneProgress);
+      setActiveVideo(nextIndex);
+    });
+  });
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const smoothstep = value => value * value * (3 - 2 * value);
+  const fadeWidth = 0.085;
+
+  const setVideoTarget = (video, localProgress) => {
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    const safeTime = duration > 0 ? clamp(localProgress, 0, 1) * Math.max(duration - 0.04, 0) : 0;
+    video.dataset.targetTime = String(safeTime);
+  };
+
+  const setActiveVideo = index => {
+    activeVideoIndex = index;
+    videos.forEach((video, i) => {
+      if (i === index) {
+        if (video.ended || video.currentTime >= Math.max((video.duration || 0) - 0.05, 0)) video.currentTime = 0.001;
+        const attempt = video.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  };
+
+  let scrubRaf = 0;
+  const smoothVideoTick = () => {
+    videos.forEach((video, index) => {
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      if (!duration) return;
+      const target = Number(video.dataset.targetTime || 0);
+      if (!Number.isFinite(target)) return;
+      const diff = target - video.currentTime;
+      const isActive = index === activeVideoIndex;
+      const shouldScrub = isActive && performance.now() < scrollOverrideUntil;
+
+      if (shouldScrub && Math.abs(diff) > 1.15) {
+        video.currentTime = target;
+      } else if (shouldScrub && Math.abs(diff) > 0.006) {
+        const viscosity = 0.18;
+        video.currentTime += diff * viscosity;
+      }
+
+      if (isActive && video.paused) {
+        const attempt = video.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      }
+    });
+    scrubRaf = requestAnimationFrame(smoothVideoTick);
+  };
+  scrubRaf = requestAnimationFrame(smoothVideoTick);
+
+  const updateScene = progress => {
+    progress = clamp(progress, 0, 1);
+    const percent = Math.round(progress * 100);
+    const activeIndex = clamp(Math.floor(progress * zoneCount), 0, zoneCount - 1);
+
+    if (activeIndex !== activeVideoIndex) {
+      setActiveVideo(activeIndex);
+    }
+
+    if (progressFill) progressFill.style.transform = `scaleX(${progress})`;
+    if (progressText) progressText.textContent = `${String(percent).padStart(2, '0')}%`;
+    if (sceneLabel) sceneLabel.textContent = `0${activeIndex + 1} / 04`;
+    if (hint) hint.style.opacity = progress > 0.025 ? '0' : '1';
+
+    videos.forEach((video, index) => {
+      const start = index / zoneCount;
+      const end = (index + 1) / zoneCount;
+      const local = clamp((progress - start) / (end - start), 0, 1);
+      const fadeIn = smoothstep(clamp((progress - (start - fadeWidth)) / fadeWidth, 0, 1));
+      const fadeOut = smoothstep(clamp(((end + fadeWidth) - progress) / fadeWidth, 0, 1));
+      const opacity = index === 0 && progress <= fadeWidth ? 1 : Math.min(fadeIn, fadeOut);
+
+      video.style.opacity = opacity.toFixed(4);
+      video.style.zIndex = String(index === activeIndex ? 3 : 2);
+      if (opacity > 0.01) {
+        setVideoTarget(video, local);
+      }
+    });
+
+    copies.forEach((copy, index) => {
+      copy.classList.toggle('is-active', index === activeIndex);
+    });
+  };
+
+  const autoplayTick = () => {
+    const now = performance.now();
+    const isScrollDriving = now < scrollOverrideUntil;
+    if (!isScrollDriving) {
+      const activeVideo = videos[activeVideoIndex];
+      const duration = Number.isFinite(activeVideo?.duration) ? activeVideo.duration : 0;
+      if (duration > 0) {
+        const localProgress = clamp(activeVideo.currentTime / duration, 0, 1);
+        targetProgress = clamp((activeVideoIndex + localProgress) / zoneCount, 0, 0.9999);
+      } else {
+        targetProgress += 0.00034;
+        if (targetProgress > 1) targetProgress = 0;
+      }
+    }
+    sceneProgress += (targetProgress - sceneProgress) * (isScrollDriving ? 0.16 : 0.28);
+    if (Math.abs(targetProgress - sceneProgress) < 0.0003) sceneProgress = targetProgress;
+    updateScene(sceneProgress);
+    requestAnimationFrame(autoplayTick);
+  };
+
+  const updateMouse = e => {
+    if (!hero) return;
+    const rect = hero.getBoundingClientRect();
+    const px = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    const py = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+    const mx = px - 0.5;
+    const my = py - 0.5;
+    hero.style.setProperty('--hc-mx', mx.toFixed(4));
+    hero.style.setProperty('--hc-my', my.toFixed(4));
+    hero.style.setProperty('--hc-pointer-x', `${px * 100}%`);
+    hero.style.setProperty('--hc-pointer-y', `${py * 100}%`);
+  };
+  hero?.addEventListener('pointermove', updateMouse);
+  hero?.addEventListener('pointerleave', () => {
+    hero.style.setProperty('--hc-mx', '0');
+    hero.style.setProperty('--hc-my', '0');
+    hero.style.setProperty('--hc-pointer-x', '50%');
+    hero.style.setProperty('--hc-pointer-y', '50%');
+  });
+
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.getAll().forEach(t => {
+      if (t.vars && t.vars.id === 'hero-cinema-scroll') t.kill();
+    });
+
+    const state = { progress: 0 };
+    gsap.to(state, {
+      progress: 1,
+      ease: 'none',
+      scrollTrigger: {
+      id: 'hero-cinema-scroll',
+      trigger: '#hc-wrapper',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1.2,
+      invalidateOnRefresh: true
+    },
+    onUpdate() {
+      if (Math.abs(state.progress - lastScrollProgress) > 0.0002) {
+        targetProgress = state.progress;
+        scrollOverrideUntil = performance.now() + 90;
+        lastScrollProgress = state.progress;
+      }
+    }
+  });
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  } else {
+    console.warn('GSAP/ScrollTrigger not loaded; using vanilla hero scrub fallback.');
+    let raf = 0;
+    const updateFromScroll = () => {
+      raf = 0;
+      const rect = wrapper.getBoundingClientRect();
+      const max = Math.max(1, rect.height - window.innerHeight);
+      const progress = clamp(-rect.top / max, 0, 1);
+      if (Math.abs(progress - lastScrollProgress) > 0.0002) {
+        targetProgress = progress;
+        scrollOverrideUntil = performance.now() + 90;
+        lastScrollProgress = progress;
+      }
+    };
+    const requestUpdate = () => {
+      if (!raf) raf = requestAnimationFrame(updateFromScroll);
+    };
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    requestUpdate();
+  }
+
+  updateScene(0);
+  setActiveVideo(0);
+  autoplayTick();
+}
+
+function initVideoDividers() {
+  const dividers = [...document.querySelectorAll('[data-video-divider]')];
+  if (!dividers.length) return;
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  dividers.forEach((divider, index) => {
+    const video = divider.querySelector('[data-divider-video]');
+    const sticky = divider.querySelector('.vd-sticky');
+    const copy = divider.querySelector('.vd-copy');
+    if (!video || !sticky) return;
+
+    video.muted = true;
+    video.playsInline = true;
+    video.autoplay = false;
+    video.loop = false;
+    video.disablePictureInPicture = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('preload', 'auto');
+    video.load();
+    let visibleEnough = false;
+
+    const playDivider = () => {
+      if (!visibleEnough || divider.classList.contains('missing-video')) return;
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      if (duration && video.currentTime >= duration - 0.08) {
+        try { video.currentTime = 0.02; } catch (_) {}
+      }
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+    };
+
+    const pauseDivider = () => {
+      if (!video.paused) video.pause();
+    };
+
+    const render = progress => {
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      if (!duration) {
+        video.dataset.pendingProgress = String(progress);
+        sticky.style.setProperty('--vd-progress', progress.toFixed(4));
+        sticky.style.setProperty('--vd-opacity', '0');
+        return;
+      }
+      const opacity = Math.min(1, Math.max(0, Math.sin(progress * Math.PI) * 1.35));
+      visibleEnough = opacity > 0.22;
+      sticky.style.setProperty('--vd-progress', progress.toFixed(4));
+      sticky.style.setProperty('--vd-opacity', opacity.toFixed(4));
+      if (copy) copy.style.opacity = String(Math.min(1, Math.max(0, Math.sin(progress * Math.PI))));
+      if (copy) copy.style.transform = `translate3d(0, ${Math.cos(progress * Math.PI) * 18}px, 0)`;
+      if (visibleEnough) playDivider();
+      else pauseDivider();
+    };
+
+    video.addEventListener('loadedmetadata', () => {
+      divider.classList.add('has-video');
+      try { video.currentTime = 0.02; } catch (_) {}
+      render(Number(video.dataset.pendingProgress || 0));
+    }, { once: true });
+    video.addEventListener('canplay', () => {
+      render(Number(video.dataset.pendingProgress || 0));
+    }, { once: true });
+    video.addEventListener('error', () => {
+      divider.classList.add('missing-video');
+      sticky.style.setProperty('--vd-opacity', '0');
+    }, { once: true });
+    video.addEventListener('ended', () => {
+      if (visibleEnough) {
+        try { video.currentTime = Math.max(0, video.duration - 0.05); } catch (_) {}
+      }
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        visibleEnough = entry.isIntersecting && entry.intersectionRatio > 0.28;
+        if (visibleEnough) playDivider();
+        else pauseDivider();
+      });
+    }, { threshold: [0, .15, .28, .45, .7] });
+    observer.observe(divider);
+
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.getAll().forEach(trigger => {
+        if (trigger.vars && trigger.vars.id === `video-divider-${index}`) trigger.kill();
+      });
+
+      const state = { progress: 0 };
+      gsap.to(state, {
+        progress: 1,
+        ease: 'none',
+        scrollTrigger: {
+          id: `video-divider-${index}`,
+          trigger: divider,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1,
+          invalidateOnRefresh: true
+        },
+        onUpdate() { render(state.progress); }
+      });
+    } else {
+      let raf = 0;
+      const update = () => {
+        raf = 0;
+        const rect = divider.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        render(clamp((vh - rect.top) / (vh + rect.height), 0, 1));
+      };
+      const request = () => {
+        if (!raf) raf = requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', request, { passive: true });
+      window.addEventListener('resize', request, { passive: true });
+      request();
+    }
+  });
+
+  if (typeof ScrollTrigger !== 'undefined') requestAnimationFrame(() => ScrollTrigger.refresh());
+}
+
+function videoDivider({ file, label, text }) {
+  return `
+    <section class="video-divider" data-video-divider>
+      <div class="vd-sticky">
+        <video class="vd-video" data-divider-video src="assets/videos/${file}" muted playsinline preload="auto"></video>
+        <div class="vd-vignette" aria-hidden="true"></div>
+        <div class="vd-copy" dir="rtl" aria-hidden="true">
+          <span>${label}</span>
+          <strong>${text}</strong>
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderHomeStory() {
+  const isAr    = Lang.cur === 'ar';
+  const articles = CMS.list('articles');
+  const featured = articles.filter(a => a.featured).slice(0, 3);
+  const latest   = articles.slice(0, 6);
+  const books    = CMS.list('books').slice(0, 3);
+  const heroSlides = isAr ? [
+    ['BAJOZONE / 01', 'منصة علم المواهب الكروية', 'قراءة عربية عميقة لاكتشاف وتطوير لاعبي كرة القدم.'],
+    ['ANALYTICS / 02', 'نحلل الموهبة بلغة الأرقام', 'حيث يلتقي الشغف بالذكاء الاصطناعي وفهم الأداء.'],
+    ['SCOUTING / 03', 'عين خبيرة ومراقبة دقيقة', 'لا نترك اكتشاف الموهبة للصدفة أو الانطباع السريع.'],
+    ['RESEARCH / 04', 'مرجعيتنا العلم', 'أحدث الدراسات العالمية لدعم رحلة اللاعب الموهوب.']
+  ] : [
+    ['BAJOZONE / 01', 'The Science of Football Talent', 'An editorial platform for identifying and developing football players with depth.'],
+    ['ANALYTICS / 02', 'Reading Talent Through Data', 'Where football passion meets artificial intelligence and performance insight.'],
+    ['SCOUTING / 03', 'Expert Eyes. Precise Observation.', 'Talent discovery should not be left to chance or first impressions.'],
+    ['RESEARCH / 04', 'Science Is Our Reference', 'Global research and evidence to support the journey of talented players.']
+  ];
+  const dividerLabels = isAr
+    ? ['عدسة الموهبة', 'ملاحظات الميدان', 'رف البحث']
+    : ['Talent Lens', 'Field Notes', 'Research Shelf'];
 
   document.getElementById('app').innerHTML = `
-    <section class="hero">
-      <div class="hero-bg"></div><div class="hero-grid"></div>
-      <div class="container"><div class="hero-layout">
-        <div class="hero-inner">
-          <div class="hero-eyebrow">${Lang.t('eyebrow')}</div>
-          <h1 class="hero-h1">${Lang.t('h1_1')}<br><em>${Lang.t('h1_2')}</em><br>${Lang.t('h1_3')}</h1>
-          <p class="hero-sub">${sub}</p>
-          <div class="hero-actions">
-            <a class="btn btn-fill" href="#/articles" onclick="Router.go('/articles')">${Lang.t('exploreBtn')} →</a>
-            <a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')">${Lang.t('booksBtn')}</a>
-          </div>
+    <div id="hc-wrapper">
+      <div id="hero-cinema" style="--hc-mx:0;--hc-my:0;--hc-pointer-x:50%;--hc-pointer-y:50%;">
+        <div class="hc-video-stack" aria-hidden="true">
+          <video class="hc-video" data-hc-video src="assets/videos/scene1.mp4" muted playsinline autoplay preload="auto"></video>
+          <video class="hc-video" data-hc-video src="assets/videos/scene2.mp4" muted playsinline preload="auto"></video>
+          <video class="hc-video" data-hc-video src="assets/videos/scene3.mp4" muted playsinline preload="auto"></video>
+          <video class="hc-video" data-hc-video src="assets/videos/scene4.mp4" muted playsinline preload="auto"></video>
         </div>
-        <div class="hero-visual" data-motion-scene aria-hidden="true">
-          <video class="hero-video" autoplay muted loop playsinline poster="assets/images/logo-bajo.png">
-            <source src="assets/videos/hero-football.mp4" type="video/mp4">
-          </video>
-          <div class="hero-film">
-            <div class="pitch-lines"></div>
-            <div class="scan-line"></div>
-            <div class="talent-beam"></div>
-            <div class="scout-path path-a"></div>
-            <div class="scout-path path-b"></div>
-            <span class="player-dot p1"></span>
-            <span class="player-dot p2"></span>
-            <span class="player-dot p3 selected"></span>
-            <span class="player-dot p4"></span>
-            <span class="target-ring"></span>
-            <span class="talent-tag">TALENT LOCK</span>
-            <span class="metric m1">SPD 8.7</span>
-            <span class="metric m2">U17</span>
-            <span class="metric m3">POT 92</span>
-            <div class="scout-card">
-              <span>SCOUT REPORT</span>
-              <strong>U17 WINGER</strong>
-              <small>Decision speed + spatial awareness</small>
-            </div>
-            <div class="radar-widget">
-              <i></i><b></b><em></em>
-            </div>
-          </div>
+        <div class="hc-vignette" aria-hidden="true"></div>
+        <div class="hc-grain" aria-hidden="true"></div>
+        <div class="hc-brand-mark">BAJOZONE</div>
+        <div class="hc-copy-wrap" dir="${isAr ? 'rtl' : 'ltr'}">
+          ${heroSlides.map(([label, title, sub], i) => `
+            <article class="hc-copy ${i === 0 ? 'is-active' : ''}" data-hc-copy>
+              <span class="hc-label">${label}</span>
+              <h1 class="hc-h1">${title}</h1>
+              <p class="hc-sub">${sub}</p>
+            </article>`).join('')}
         </div>
-      </div></div>
-      <div class="hero-scroll"><span>SCROLL</span><div class="scroll-bar"></div></div>
-    </section>
-
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        ${Array(4).fill(`<span class="ticker-item">${ticker}</span>`).join('')}
+        <div class="hc-hud" aria-hidden="true">
+          <span id="hc-scene-label">01 / 04</span>
+          <span id="hc-progress-text">00%</span>
+        </div>
+        <div class="hc-progress-bar"><div id="hc-progress-fill"></div></div>
+        <div class="hc-scroll-hint" id="hc-scroll-hint">
+          <span>SCROLL</span>
+          <div class="hc-scroll-line"></div>
+        </div>
       </div>
     </div>
-
-    <section style="background:rgba(255,255,255,.018);border-block:1px solid var(--line);">
-      <div class="container">
-        <div class="about-wrap">
-          <div class="about-img-col reveal">
-            <div class="about-img-frame"></div>
-            ${abtImg
-              ? `<img class="about-img" src="${abtImg}" alt="${nameAr}">`
-              : `<div class="home-talent-panel" data-motion-scene>
-                  <div class="talent-panel-grid"></div>
-                  <div class="talent-panel-mark">BAJOZONE</div>
-                  <div class="talent-player-card">
-                    <span>${Lang.cur === 'ar' ? 'ملف موهبة' : 'Talent File'}</span>
-                    <strong>${Lang.cur === 'ar' ? 'لاعب ناشئ' : 'Youth Player'}</strong>
-                    <p>${Lang.cur === 'ar' ? 'قراءة الأداء، السلوك، النمو، والبيئة قبل الحكم على الموهبة.' : 'Reading performance, behavior, growth, and environment before judging potential.'}</p>
-                  </div>
-                  <div class="talent-map">
-                    <span class="map-dot d1"></span>
-                    <span class="map-dot d2"></span>
-                    <span class="map-dot d3"></span>
-                    <span class="map-ring"></span>
-                  </div>
-                  <div class="talent-panel-stats">
-                    <span>ID 91</span><span>DEV 84</span><span>CARE 88</span>
-                  </div>
-                </div>`}
-          </div>
-          <div class="reveal">
-            <div class="section-label">${Lang.t('aboutLabel')}</div>
-            <h2 class="section-title">${Lang.cur === 'ar' ? nameAr : nameEn}</h2>
-            <p style="color:var(--warm-mid);font-size:1.02rem;line-height:1.9;margin-bottom:0;">${abt}</p>
-            <div class="stats-row">
-              <div class="stat-item"><div class="stat-num">${artN}+</div><div class="stat-label">${Lang.t('s_art')}</div></div>
-              <div class="stat-item"><div class="stat-num">${bkN}</div><div class="stat-label">${Lang.t('s_bks')}</div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-label">${Lang.t('articles')}</div>
-            <h2 class="section-title" style="margin-bottom:0;">${Lang.t('latestArticles')}</h2>
-          </div>
-          <a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="cards-grid">
-          ${feat.length ? feat.map(a => artCard(a)).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}
-        </div>
-      </div>
-    </section>
-
-    <section style="background:rgba(255,255,255,.012);border-block:1px solid var(--line);">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-label">${Lang.t('books')}</div>
-            <h2 class="section-title" style="margin-bottom:0;">${Lang.t('ourBooks')}</h2>
-          </div>
-          <a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="books-grid">
-          ${bks.length ? bks.map(b => bkCard(b)).join('') : `<div class="empty-state" style="grid-column:1/-1;">${Lang.t('noBooks')}</div>`}
-        </div>
-      </div>
-    </section>`;
-
-  initReveal();
-  initHeroMotion();
-  maybeShowPopup();
-  updatePageMeta(
-    `${Lang.t('home')} — ${CMS.s('site_name_en', 'BajoZone')}`,
-    Lang.cur === 'ar' ? CMS.s('tagline_ar', Lang.t('heroSub')) : CMS.s('tagline_en', Lang.t('heroSub')),
-    CMS.s('logo', 'assets/images/logo-bajo.png'),
-    location.origin + location.pathname + '#/'
-  );
-}
-
-function renderHomePremium() {
-  const isAr = Lang.cur === 'ar';
-  const feat = CMS.list('articles').filter(a => a.featured).slice(0, 3);
-  const latest = CMS.list('articles').slice(0, 6);
-  const bks = CMS.list('books').slice(0, 3);
-  const artN = CMS.list('articles').length;
-  const bkN = CMS.list('books').length;
-  const sub = isAr ? CMS.s('tagline_ar', Lang.t('heroSub')) : CMS.s('tagline_en', Lang.t('heroSub'));
-  const about = isAr ? CMS.s('about_ar', '') : CMS.s('about_en', '');
-  const ticker = getTickerText();
-  const topics = isAr ? [
-    ['Talent Identification', 'قراءة المؤشرات المبكرة للموهبة بعيداً عن الانطباع السريع.'],
-    ['Youth Development', 'مسارات نمو اللاعب الناشئ وما يحتاجه في كل مرحلة.'],
-    ['Football Scouting', 'أدوات الملاحظة، التقرير، والقرار الكشفي المنهجي.'],
-    ['Performance Analysis', 'تحويل الأداء والسلوك والبيانات إلى معرفة قابلة للفعل.'],
-    ['Sports Science', 'ربط علوم الحركة والنمو بالأداء داخل الملعب.'],
-    ['Research Notes', 'ملاحظات وقراءات مبنية على مراجع وتجارب ميدانية.'],
-    ['Saudi Football Development', 'نظرة تحليلية لتطوير المواهب في البيئة السعودية.']
-  ] : [
-    ['Talent Identification', 'Reading early indicators of potential beyond first impressions.'],
-    ['Youth Development', 'Player growth pathways and what each stage requires.'],
-    ['Football Scouting', 'Observation tools, reporting, and systematic scouting decisions.'],
-    ['Performance Analysis', 'Turning performance, behavior, and data into usable knowledge.'],
-    ['Sports Science', 'Connecting movement, growth, and development to the game.'],
-    ['Research Notes', 'Field-informed notes built on references and lived experience.'],
-    ['Saudi Football Development', 'An analytical lens on talent development in Saudi football.']
-  ];
-  const projects = isAr ? [
-    ['Saudi Football Model', 'تصور تحليلي لتطوير المواهب السعودية عبر مسارات أوضح بين الاكتشاف والرعاية والتدرج.'],
-    ['TeamAssist', 'أفكار وأدوات تساعد فرق العمل الرياضية على تنظيم المعرفة والمتابعة واتخاذ القرار.'],
-    ['Scouting Reports', 'نماذج تقارير وملاحظات تهدف لتحويل المشاهدة إلى حكم أكثر دقة وإنصافاً.']
-  ] : [
-    ['Saudi Football Model', 'An analytical view of Saudi talent development through clearer pathways from identification to care.'],
-    ['TeamAssist', 'Ideas and tools for organizing sport knowledge, follow-up, and decision-making.'],
-    ['Scouting Reports', 'Report models that turn observation into more accurate and fair judgement.']
-  ];
-
-  document.getElementById('app').innerHTML = `
-    <section class="hero portfolio-hero">
-      <div class="hero-bg"></div><div class="hero-grid"></div>
-      <div class="container"><div class="hero-layout">
-        <div class="hero-inner">
-          <div class="hero-eyebrow">${isAr ? 'ملف شخصي تحليلي في كرة القدم' : 'Personal Football Research Portfolio'}</div>
-          <h1 class="hero-h1">BajoZone<br><em>Football Intelligence</em></h1>
-          <p class="hero-sub">${isAr
-            ? 'المساحة الشخصية لعبدالعزيز باجخيف في اكتشاف المواهب، تطوير اللاعبين، علوم الرياضة، والتحليل البحثي لكرة القدم.'
-            : 'The personal football scouting, talent development, and research portfolio of Abdulaziz Bajkhaif.'}</p>
-          <p class="hero-thesis">${sub}</p>
-          <div class="hero-actions">
-            <a class="btn btn-fill" href="#/articles" onclick="Router.go('/articles')">${isAr ? 'اقرأ المقالات' : 'Read Essays'} →</a>
-            <a class="btn btn-ghost" href="#/about" onclick="Router.go('/about')">${isAr ? 'إعرف عني' : 'About Bajo'}</a>
-          </div>
-          <div class="hero-proof">
-            <span><b>${artN}+</b>${Lang.t('s_art')}</span>
-            <span><b>${bkN}</b>${Lang.t('s_bks')}</span>
-            <span><b>ID</b>Talent Science</span>
-          </div>
-        </div>
-        <div class="hero-visual" data-motion-scene aria-hidden="true">
-          <div class="hero-film">
-            <div class="pitch-lines"></div>
-            <div class="scan-line"></div>
-            <div class="talent-beam"></div>
-            <div class="scout-path path-a"></div>
-            <div class="scout-path path-b"></div>
-            <span class="player-dot p1"></span>
-            <span class="player-dot p2"></span>
-            <span class="player-dot p3 selected"></span>
-            <span class="player-dot p4"></span>
-            <span class="target-ring"></span>
-            <span class="talent-tag">TALENT LOCK</span>
-            <span class="metric m1">SPD 8.7</span>
-            <span class="metric m2">U17</span>
-            <span class="metric m3">POT 92</span>
-            <div class="scout-card">
-              <span>SCOUT REPORT</span>
-              <strong>U17 WINGER</strong>
-              <small>Decision speed + spatial awareness</small>
-            </div>
-            <div class="radar-widget"><i></i><b></b><em></em></div>
-          </div>
-        </div>
-      </div></div>
-      <div class="hero-scroll"><span>SCROLL</span><div class="scroll-bar"></div></div>
-    </section>
-
-    <div class="ticker" aria-hidden="true"><div class="ticker-track">${Array(4).fill(`<span class="ticker-item">${ticker}</span>`).join('')}</div></div>
-
-    <section class="identity-section editorial-band">
-      <div class="container">
-        <div class="identity-grid">
-          <div class="story-reveal">
-            <div class="section-label">${isAr ? 'الهوية' : 'Identity'}</div>
-            <h2 class="section-title">${isAr ? 'كتابة كروية تقف بين المختبر والملعب.' : 'Football writing between the lab and the pitch.'}</h2>
-            <p class="identity-lead">${about}</p>
-            <a class="text-link" href="#/about" onclick="Router.go('/about')">${isAr ? 'اقرأ قصة عبدالعزيز' : 'Read Abdulaziz’s story'} →</a>
-          </div>
-          <div class="research-board story-reveal" data-motion-scene>
-            <div class="board-grid"></div>
-            <div class="board-note note-a">${isAr ? 'ملاحظة كشاف' : 'Scout Note'}<b>U17 / Potential</b></div>
-            <div class="board-note note-b">${isAr ? 'نمو اللاعب' : 'Development'}<b>LTAD · FTEM</b></div>
-            <div class="board-chart"><span></span><span></span><span></span><span></span></div>
-            <div class="board-path"><i></i><i></i><i></i></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="featured-editorial">
-      <div class="container">
-        <div class="section-header story-reveal">
-          <div><div class="section-label">${isAr ? 'مختارات' : 'Featured'}</div><h2 class="section-title" style="margin-bottom:0;">${isAr ? 'مقالات تقرأ الموهبة بعمق' : 'Essays That Read Talent Deeply'}</h2></div>
-          <a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="editorial-grid">${feat.length ? feat.map((a, i) => editorialArticleCard(a, i)).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}</div>
-      </div>
-    </section>
-
-    <section class="expertise-section editorial-band">
-      <div class="container">
-        <div class="section-header story-reveal"><div><div class="section-label">${isAr ? 'خريطة التخصص' : 'Topics Map'}</div><h2 class="section-title" style="margin-bottom:0;">${isAr ? 'مجالات التفكير والبحث' : 'Fields of Thinking and Research'}</h2></div></div>
-        <div class="expertise-map">
-          ${topics.map(([title, text], i) => `<article class="expertise-node" style="--i:${i}"><span>${String(i + 1).padStart(2, '0')}</span><h3>${title}</h3><p>${text}</p></article>`).join('')}
-        </div>
-      </div>
-    </section>
-
-    <section class="projects-section">
-      <div class="container">
-        <div class="section-header story-reveal"><div><div class="section-label">${isAr ? 'عمل مختار' : 'Selected Work'}</div><h2 class="section-title" style="margin-bottom:0;">${isAr ? 'مشاريع وأفكار قيد البناء' : 'Projects and Working Ideas'}</h2></div></div>
-        <div class="projects-grid">
-          ${projects.map(([title, text], i) => `<article class="project-panel" style="--i:${i}"><div class="project-visual"><span></span><span></span><span></span></div><div><small>${String(i + 1).padStart(2, '0')} / BAJOZONE</small><h3>${title}</h3><p>${text}</p></div></article>`).join('')}
-        </div>
-      </div>
-    </section>
-
-    <section class="latest-section editorial-band">
-      <div class="container">
-        <div class="section-header story-reveal">
-          <div><div class="section-label">${Lang.t('articles')}</div><h2 class="section-title" style="margin-bottom:0;">${Lang.t('latestArticles')}</h2></div>
-          <a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="cards-grid refined-grid">${latest.length ? latest.map(a => artCard(a)).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}</div>
-      </div>
-    </section>
-
-    <section class="books-showcase">
-      <div class="container">
-        <div class="section-header story-reveal">
-          <div><div class="section-label">${Lang.t('books')}</div><h2 class="section-title" style="margin-bottom:0;">${isAr ? 'كتب ومراجع' : 'Books and References'}</h2></div>
-          <a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="books-grid">${bks.length ? bks.map(b => bkCard(b)).join('') : `<div class="empty-state" style="grid-column:1/-1;">${Lang.t('noBooks')}</div>`}</div>
-      </div>
-    </section>
-
-    <section class="contact-finale">
-      <div class="container">
-        <div class="contact-finale-inner story-reveal">
-          <div>
-            <div class="section-label">${isAr ? 'تواصل' : 'Contact'}</div>
-            <h2>${isAr ? 'لنتحدث عن الموهبة، الكشافين، وتطوير اللاعب.' : 'Let’s talk talent, scouting, and player development.'}</h2>
-            <p>${isAr ? 'للمحاضرات، التعاون، أو النقاشات البحثية حول كرة القدم والفئات السنية.' : 'For lectures, collaborations, or research conversations around football and youth development.'}</p>
-          </div>
-          <a class="btn btn-fill" href="mailto:Abdulaziz.bajkhaif@hotmail.com">Abdulaziz.bajkhaif@hotmail.com</a>
-        </div>
-      </div>
-    </section>`;
-
-  initReveal();
-  initHeroMotion();
-  initStoryMotion();
-  maybeShowPopup();
-  updatePageMeta(
-    `${Lang.t('home')} — ${CMS.s('site_name_en', 'BajoZone')}`,
-    isAr ? CMS.s('tagline_ar', Lang.t('heroSub')) : CMS.s('tagline_en', Lang.t('heroSub')),
-    CMS.s('logo', 'assets/images/logo-bajo.png'),
-    location.origin + location.pathname + '#/'
-  );
-}
-
-function renderHomeStory() {
-  const isAr = Lang.cur === 'ar';
-  const articles = CMS.list('articles');
-  const featured = articles.filter(a => a.featured).slice(0, 3);
-  const latest = articles.slice(0, 6);
-  const books = CMS.list('books').slice(0, 3);
-  const ticker = getTickerText();
-  const lead = isAr
-    ? 'منصة عربية لفهم اكتشاف وتطوير المواهب الكروية عبر العلم، الميدان، والتحليل.'
-    : 'An Arabic knowledge platform for football talent identification and development through science, field observation, and analysis.';
-  const problems = isAr ? [
-    ['الحكم السريع', 'موهبة تُختزل في مباراة واحدة أو لقطة عابرة.'],
-    ['خلط المفاهيم', 'الأداء الحالي ليس دائماً دليلاً كافياً على الإمكانات المستقبلية.'],
-    ['غياب البيئة', 'لاعب واعد بلا متابعة ورعاية قد يفقد مساره قبل أن يكتمل.']
-  ] : [
-    ['Fast judgement', 'A player reduced to one match or one isolated moment.'],
-    ['Confused signals', 'Current performance is not always enough to predict future potential.'],
-    ['Missing environment', 'A promising player without follow-up and care can lose the pathway.']
-  ];
-  const methods = isAr ? [
-    ['العلم', 'النمو، التعلم الحركي، النفسية، والفسيولوجيا.'],
-    ['الميدان', 'مشاهدة اللاعب داخل السياق: المنافس، الدور، البيئة، والضغط.'],
-    ['التطوير', 'خطة، متابعة، رعاية، وقرارات تساعد اللاعب على النمو.']
-  ] : [
-    ['Science', 'Growth, motor learning, psychology, and physiology.'],
-    ['The Field', 'Reading the player in context: opponent, role, environment, and pressure.'],
-    ['Development', 'Planning, follow-up, care, and decisions that help players grow.']
-  ];
-  const contentTypes = isAr ? [
-    ['مقالات تحليلية', 'قراءات عميقة في الكشف، التطوير، والبيئة.'],
-    ['دراسات ومراجع', 'تلخيص وربط المعرفة العلمية بسياق كرة القدم.'],
-    ['كتب ومحتوى قابل للتحميل', 'مراجع عملية تساعد المدرب والكشاف والمهتم.'],
-    ['أدوات وملاحظات كشفية', 'نماذج تفكير وتقرير ومتابعة للاعبين.']
-  ] : [
-    ['Analytical Essays', 'Deep notes on scouting, development, and player environments.'],
-    ['Studies & References', 'Connecting research knowledge to football contexts.'],
-    ['Books & Downloads', 'Practical references for coaches, scouts, and learners.'],
-    ['Scouting Tools', 'Thinking models, reports, and player follow-up notes.']
-  ];
-  const heroTitle = isAr ? ['الموهبة لا تضيع لأنها نادرة،', 'بل لأنها تُقرأ بطريقة ناقصة.'] : ['Talent is not lost because it is rare,', 'but because it is read poorly.'];
-
-  document.getElementById('app').innerHTML = `
-    <section class="story-hero">
-      <div class="story-bg"></div>
-      <div class="story-grid-bg"></div>
-      <div class="container">
-        <div class="story-hero-layout">
-          <div class="story-hero-copy">
-            <div class="hero-eyebrow">${isAr ? 'BajoZone / علم المواهب الكروية' : 'BajoZone / Football Talent Science'}</div>
-            <h1 class="story-h1">${heroTitle[0]}<br><em>${heroTitle[1]}</em></h1>
-            <p class="story-lead">${lead}</p>
-            <div class="hero-actions">
-              <a class="btn btn-fill" href="#/articles" onclick="Router.go('/articles')">${isAr ? 'ابدأ القراءة' : 'Start Reading'} →</a>
-              <a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')">${isAr ? 'الكتب والمراجع' : 'Books & References'}</a>
-            </div>
-          </div>
-          <div class="story-visual" data-motion-scene aria-hidden="true">
-            <div class="story-pitch">
-              <img class="hero-scene-image" src="assets/images/story/scouting-player.webp" alt="" loading="eager">
-              <div class="hero-scene-shade"></div>
-              <div class="hero-depth-layer hero-depth-analysis">
-                <img src="assets/images/story/method-lenses.webp" alt="" loading="eager">
-                <span>${isAr ? 'منهج القراءة' : 'Reading Method'}</span>
-              </div>
-              <div class="hero-depth-layer hero-depth-desk">
-                <img src="assets/images/story/research-desk.webp" alt="" loading="eager">
-                <span>${isAr ? 'دفتر وتحليل' : 'Notes & Reports'}</span>
-              </div>
-              <div class="hero-depth-layer hero-depth-report">
-                <div class="mini-report-lines"><i></i><i></i><i></i><b></b></div>
-                <span>${isAr ? 'تقرير لاعب' : 'Player File'}</span>
-              </div>
-              <div class="hero-football" aria-hidden="true"><i></i><b></b></div>
-              <div class="hero-runner-shadow" aria-hidden="true">
-                <span class="runner-head"></span><span class="runner-body"></span><span class="runner-leg a"></span><span class="runner-leg b"></span>
-              </div>
-              <div class="pitch-lines"></div>
-              <div class="scan-line"></div>
-              <div class="talent-beam"></div>
-              <span class="player-dot p1"></span>
-              <span class="player-dot p2"></span>
-              <span class="player-dot p3 selected"></span>
-              <span class="player-dot p4"></span>
-              <span class="target-ring"></span>
-              <span class="metric m1">ID 91</span>
-              <span class="metric m2">DEV 84</span>
-              <span class="metric m3">CARE 88</span>
-              <div class="scout-card">
-                <span>${isAr ? 'ملاحظة كشاف' : 'SCOUT NOTE'}</span>
-                <strong>${isAr ? 'قراءة السياق قبل الحكم' : 'Context Before Judgement'}</strong>
-                <small>${isAr ? 'الأداء، السلوك، النمو، والبيئة.' : 'Performance, behavior, growth, and environment.'}</small>
-              </div>
-              <div class="hero-report-card">
-                <span>${isAr ? 'تقرير لاعب' : 'PLAYER REPORT'}</span>
-                <strong>Potential 92</strong>
-                <small>${isAr ? 'قرار · نمو · بيئة' : 'Decision · Growth · Context'}</small>
-              </div>
-              <div class="hero-field-note">BAJOZONE FIELD NOTES</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-scroll"><span>SCROLL</span><div class="scroll-bar"></div></div>
-    </section>
-
-    <div class="ticker" aria-hidden="true"><div class="ticker-track">${Array(4).fill(`<span class="ticker-item">${ticker}</span>`).join('')}</div></div>
-
-    <section class="scrolly-story" data-scrolly-story data-active-scene="problem">
-      <div class="container">
-        <div class="scrolly-layout">
-          <div class="scrolly-visual" data-motion-scene>
-            <div class="interactive-frame">
-              <div class="cinematic-grain"></div>
-              <div class="story-scroll-meter"><span></span></div>
-              <div class="scene-layer active" data-scene-layer="problem">
-                <div class="scene-photo problem-photo">
-                  <img class="scene-image" src="assets/images/story/scouting-player.webp" alt="" loading="lazy">
-                  <div class="photo-spotlight"></div>
-                  <div class="analysis-line l1"></div>
-                  <div class="analysis-line l2"></div>
-                  <div class="judgement-card">${isAr ? 'حكم سريع من لقطة واحدة' : 'One-moment judgement'}</div>
-                </div>
-              </div>
-              <div class="scene-layer" data-scene-layer="method">
-                <div class="scene-photo method-photo">
-                  <img class="scene-image" src="assets/images/story/method-lenses.webp" alt="" loading="lazy">
-                  <div class="method-lens lens-a">${isAr ? 'العلم' : 'Science'}</div>
-                  <div class="method-lens lens-b">${isAr ? 'الميدان' : 'Field'}</div>
-                  <div class="method-lens lens-c">${isAr ? 'التطوير' : 'Development'}</div>
-                </div>
-              </div>
-              <div class="scene-layer" data-scene-layer="content">
-                <div class="scene-photo content-photo">
-                  <img class="scene-image" src="assets/images/story/research-desk.webp" alt="" loading="lazy">
-                  <div class="content-sheet s1">${isAr ? 'مقال تحليلي' : 'Essay'}</div>
-                  <div class="content-sheet s2">${isAr ? 'دراسة' : 'Study'}</div>
-                  <div class="content-sheet s3">${isAr ? 'كتاب' : 'Book'}</div>
-                  <div class="content-sheet s4">${isAr ? 'تقرير كشاف' : 'Scout Report'}</div>
-                </div>
-              </div>
-              <div class="scene-caption">
-                <span>BAJOZONE FIELD NOTES</span>
-                <strong>${isAr ? 'المشهد يتغير مع السكروول' : 'The scene changes with scroll'}</strong>
-              </div>
-            </div>
-          </div>
-          <div class="scrolly-copy">
-            <article class="scrolly-step story-step active" data-scene="problem">
-              <span>01 / ${isAr ? 'المشكلة' : 'The Problem'}</span>
-              <h2>${isAr ? 'لماذا نحتاج طريقة أعمق لقراءة اللاعب؟' : 'Why do we need a deeper way to read players?'}</h2>
-              <p>${isAr ? 'BajoZone يبدأ من سؤال بسيط: كيف نمنح اللاعب حكماً أكثر عدلاً من الانطباع السريع؟ لأن الموهبة قد تضيع عندما تُختزل في مباراة واحدة أو لقطة واحدة.' : 'BajoZone starts with a simple question: how do we give players a fairer reading than a quick impression? Talent can be lost when it is reduced to one match or one moment.'}</p>
-              <div class="mini-problems">
-                ${problems.map(([title]) => `<b>${title}</b>`).join('')}
-              </div>
-            </article>
-            <article class="scrolly-step story-step" data-scene="method">
-              <span>02 / ${isAr ? 'المنهج' : 'The Method'}</span>
-              <h2>${isAr ? 'كيف يقرأ BajoZone الموهبة؟' : 'How BajoZone Reads Talent'}</h2>
-              <p>${isAr ? 'الفكرة ليست رأياً سريعاً، بل قراءة بثلاث عدسات: العلم، الميدان، والتطوير. كل عدسة تكشف جزءاً من اللاعب وسياقه ومساره.' : 'The idea is not a quick opinion, but a three-lens reading: science, field observation, and development. Each lens reveals part of the player, context, and pathway.'}</p>
-              <div class="mini-problems">
-                ${methods.map(([title]) => `<b>${title}</b>`).join('')}
-              </div>
-            </article>
-            <article class="scrolly-step story-step" data-scene="content">
-              <span>03 / ${isAr ? 'المحتوى' : 'The Content'}</span>
-              <h2>${isAr ? 'ماذا ستجد هنا؟' : 'What You Will Find Here'}</h2>
-              <p>${isAr ? 'مقالات تحليلية، دراسات ومراجع، كتب، وأدوات كشفية تساعد القارئ العربي على فهم اكتشاف وتطوير المواهب بطريقة أعمق وأكثر عملية.' : 'Analytical essays, studies, references, books, and scouting tools that help Arabic readers understand talent identification and development more deeply and practically.'}</p>
-              <div class="mini-problems">
-                ${contentTypes.map(([title]) => `<b>${title}</b>`).join('')}
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="story-section featured-section">
-      <div class="container">
-        <div class="section-header story-panel">
-          <div>
-            <div class="section-label">${isAr ? 'مختارات BajoZone' : 'Featured BajoZone'}</div>
-            <h2 class="section-title" style="margin-bottom:0;">${isAr ? 'ابدأ بهذه القراءات' : 'Start With These Readings'}</h2>
-          </div>
-          <a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="story-feature-grid">
-          ${featured.length ? featured.map((a, i) => `<div class="story-feature">${artCard(a)}</div>`).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}
-        </div>
-      </div>
-    </section>
-
-    <section class="story-section latest-section">
-      <div class="container">
-        <div class="section-header story-panel">
-          <div>
-            <div class="section-label">${Lang.t('articles')}</div>
-            <h2 class="section-title" style="margin-bottom:0;">${Lang.t('latestArticles')}</h2>
-          </div>
-          <a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="cards-grid">
-          ${latest.length ? latest.map(a => artCard(a)).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}
-        </div>
-      </div>
-    </section>
-
-    <section class="story-section books-section">
-      <div class="container">
-        <div class="section-header story-panel">
-          <div>
-            <div class="section-label">${Lang.t('books')}</div>
-            <h2 class="section-title" style="margin-bottom:0;">${isAr ? 'كتب ومراجع تساعدك على التعمق' : 'Books and References for Deeper Reading'}</h2>
-          </div>
-          <a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')" style="padding:9px 22px;font-size:.8rem;">${Lang.t('viewAll')}</a>
-        </div>
-        <div class="books-grid">
-          ${books.length ? books.map(b => bkCard(b)).join('') : `<div class="empty-state" style="grid-column:1/-1;">${Lang.t('noBooks')}</div>`}
-        </div>
-      </div>
-    </section>
-
-    <section class="story-cta-section">
-      <div class="container">
-        <div class="story-cta story-panel">
-          <h2>${isAr ? 'إذا كنت مدرباً، كشافاً، ولي أمر، أو مهتماً بتطوير اللاعبين، فهذا الموقع لك.' : 'If you are a coach, scout, parent, or player-development thinker, this site is for you.'}</h2>
-          <div class="hero-actions">
-            <a class="btn btn-fill" href="#/articles" onclick="Router.go('/articles')">${isAr ? 'ابدأ القراءة' : 'Start Reading'}</a>
-            <a class="btn btn-ghost" href="#/about" onclick="Router.go('/about')">${isAr ? 'تعرف علي' : 'Meet Abdulaziz'}</a>
-          </div>
-        </div>
-      </div>
-    </section>`;
-
-  initReveal();
-  initHeroMotion();
-  initScrollStory();
-  maybeShowPopup();
-  updatePageMeta(
-    `${Lang.t('home')} — ${CMS.s('site_name_en', 'BajoZone')}`,
-    lead,
-    CMS.s('logo', 'assets/images/logo-bajo.png'),
-    location.origin + location.pathname + '#/'
-  );
-}
-
-/* ── ARTICLES ────────────────────────────────── */
-function initBajoCinemaHome() {
-  const home = document.querySelector('[data-bajo-cinema]');
-  if (!home) return;
-  const stage = home.querySelector('[data-cinema-stage]');
-  const steps = [...home.querySelectorAll('[data-cinema-step]')];
-  const shots = [...home.querySelectorAll('[data-cinema-shot]')];
-  const copies = [...home.querySelectorAll('[data-cinema-copy]')];
-  const setActive = idx => {
-    home.dataset.scene = String(idx);
-    shots.forEach(el => el.classList.toggle('active', Number(el.dataset.cinemaShot) === idx));
-    copies.forEach(el => el.classList.toggle('active', Number(el.dataset.cinemaCopy) === idx));
-    steps.forEach(el => el.classList.toggle('active', Number(el.dataset.cinemaStep) === idx));
-  };
-  const update = () => {
-    const rect = home.getBoundingClientRect();
-    const vh = window.innerHeight || 1;
-    const total = Math.max(1, rect.height - vh);
-    const raw = Math.min(1, Math.max(0, -rect.top / total));
-    const sceneFloat = raw * (steps.length - 1);
-    const idx = Math.min(steps.length - 1, Math.max(0, Math.round(sceneFloat)));
-    const local = sceneFloat - Math.floor(sceneFloat);
-    home.style.setProperty('--cinema-p', raw.toFixed(4));
-    home.style.setProperty('--scene-p', local.toFixed(4));
-    home.style.setProperty('--ball-spin', `${raw * 1620}deg`);
-    home.style.setProperty('--scene-x', `${(raw - .5) * 160}px`);
-    home.style.setProperty('--scene-y', `${Math.sin(raw * Math.PI) * -70}px`);
-    setActive(idx);
-  };
-  const move = e => {
-    const r = stage.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    const nx = px - .5;
-    const ny = py - .5;
-    home.style.setProperty('--mx', nx.toFixed(4));
-    home.style.setProperty('--my', ny.toFixed(4));
-    home.style.setProperty('--tilt-x', `${ny * -8}deg`);
-    home.style.setProperty('--tilt-y', `${nx * 10}deg`);
-    home.style.setProperty('--pointer-x', `${px * 100}%`);
-    home.style.setProperty('--pointer-y', `${py * 100}%`);
-  };
-  stage.addEventListener('pointermove', move);
-  stage.addEventListener('pointerleave', () => {
-    home.style.setProperty('--mx', '0');
-    home.style.setProperty('--my', '0');
-    home.style.setProperty('--tilt-x', '0deg');
-    home.style.setProperty('--tilt-y', '0deg');
-    home.style.setProperty('--pointer-x', '50%');
-    home.style.setProperty('--pointer-y', '50%');
-  });
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
-}
-
-function renderHomeStory() {
-  const isAr = Lang.cur === 'ar';
-  const articles = CMS.list('articles');
-  const featured = articles.filter(a => a.featured).slice(0, 3);
-  const latest = articles.slice(0, 6);
-  const books = CMS.list('books').slice(0, 3);
-  const scenes = isAr ? [
-    ['01', 'الملعب ليس لقطة، بل قصة بيانات وسياق.', 'BajoZone يبدأ من لحظة الملاحظة: لاعب يتحرك، كرة تتدحرج، كشاف يراقب، وسؤال أهم من النتيجة: ماذا نرى فعلاً؟'],
-    ['02', 'الدفتر يحول المشاهدة إلى معرفة.', 'نقرأ اللاعب عبر ملاحظات منظمة: سلوك، قرار، نمو، بيئة، وأدلة تساعد على فهم الموهبة قبل الحكم عليها.'],
-    ['03', 'البيانات لا تلغي العين، بل تنظّمها.', 'الأرقام، الرسوم، ومؤشرات الأداء تصبح لغة ثانية تساعد المدرب والكشاف على رؤية الأنماط الخفية.'],
-    ['04', 'المكتبة هي الذاكرة العلمية للميدان.', 'كتب، دراسات، ومراجع تُسحب من الرف لتصبح محتوى عربي عميق عن اكتشاف وتطوير المواهب.'],
-    ['05', 'اقرأ، طبّق، ثم عد للملعب بعين أعمق.', 'هنا مقالات، كتب، وملاحظات بحثية تساعدك على قضاء وقت أطول في قراءة كرة القدم بوعي وتحليل.']
-  ] : [
-    ['01', 'The pitch is not a moment. It is context in motion.', 'BajoZone begins with observation: a player moves, the ball rolls, a scout watches, and one question matters: what are we really seeing?'],
-    ['02', 'The notebook turns watching into knowledge.', 'Player reading becomes organized notes: behavior, decision, growth, environment, and evidence before judgement.'],
-    ['03', 'Data does not replace the eye. It sharpens it.', 'Numbers, charts, and performance signals become a second language for coaches and scouts.'],
-    ['04', 'The library is the scientific memory of the field.', 'Books, studies, and references leave the shelf and become Arabic knowledge for talent identification and development.'],
-    ['05', 'Read, apply, then return to the pitch with a deeper eye.', 'Essays, books, and research notes built for people who want to understand football development seriously.']
-  ];
-
-  document.getElementById('app').innerHTML = `
-    <main class="bz-cinema-home" data-bajo-cinema data-scene="0" style="--mx:0;--my:0;--tilt-x:0deg;--tilt-y:0deg;--pointer-x:50%;--pointer-y:50%;--cinema-p:0;--scene-p:0;--ball-spin:0deg;--scene-x:0px;--scene-y:0px;">
-      <section class="bz-cinema-stage" data-cinema-stage>
-        <div class="bz-cinema-bg"></div>
-        <div class="bz-cinema-grid"></div>
-        <div class="bz-logo-ghost">BAJOZONE</div>
-        <div class="bz-scene-wrap">
-          <div class="bz-shot bz-shot-field active" data-cinema-shot="0">
-            <div class="bz-stadium-light"></div>
-            <div class="bz-3d-pitch">
-              <span class="field-line line-a"></span><span class="field-line line-b"></span><span class="field-circle"></span>
-              <div class="bz-runner"><i></i><b></b><em></em><strong></strong><span></span></div>
-              <div class="bz-ball"><i></i><b></b><em></em></div>
-              <div class="bz-scout"><i></i><b></b><span></span></div>
-              <div class="bz-scan-rings"><span></span><span></span><span></span></div>
-            </div>
-          </div>
-          <div class="bz-shot bz-shot-notes" data-cinema-shot="1">
-            <div class="bz-notebook"><div class="page page-a"><span></span><span></span><span></span><span></span></div><div class="page page-b"><span></span><span></span><span></span><span></span></div></div>
-            <div class="bz-pen"><i></i><b></b></div>
-            <div class="written-lines"><span></span><span></span><span></span></div>
-          </div>
-          <div class="bz-shot bz-shot-data" data-cinema-shot="2">
-            <div class="bz-laptop"><div class="screen"><div class="data-bars"><span></span><span></span><span></span><span></span><span></span></div><div class="data-radar"><i></i><b></b><em></em></div><strong>Potential 92</strong></div><div class="keyboard"></div></div>
-            <div class="floating-stats"><span>xG</span><span>DEV</span><span>ID</span><span>CARE</span></div>
-          </div>
-          <div class="bz-shot bz-shot-library" data-cinema-shot="3">
-            <div class="library-shelf"><i></i><i></i><i></i><i class="pulled"></i><i></i><i></i><i></i></div>
-            <div class="library-hand"></div>
-            <div class="floating-book"><span>Research Notes</span><b></b><b></b><b></b></div>
-          </div>
-          <div class="bz-shot bz-shot-final" data-cinema-shot="4">
-            <div class="final-orbit"><span></span><span></span><span></span></div>
-            <div class="final-mark"><img src="${CMS.s('logo', 'assets/images/logo-bajo.png')}" alt=""></div>
-          </div>
-        </div>
-        <div class="bz-cinema-copy">
-          <div class="cinema-kicker">BAJOZONE / ${isAr ? 'علم اكتشاف وتطوير المواهب' : 'Talent Identification & Development'}</div>
-          ${scenes.map((s, i) => `<article class="cinema-copy ${i === 0 ? 'active' : ''}" data-cinema-copy="${i}"><span>${s[0]}</span><h1>${s[1]}</h1><p>${s[2]}</p></article>`).join('')}
-          <div class="cinema-actions">
-            <a class="btn btn-fill" href="#/articles" onclick="Router.go('/articles')">${isAr ? 'ابدأ القراءة' : 'Start Reading'}</a>
-            <a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')">${isAr ? 'الكتب والمراجع' : 'Books & References'}</a>
-          </div>
-        </div>
-        <div class="cinema-progress"><span></span></div>
-      </section>
-      <div class="cinema-steps" aria-hidden="true">
-        ${scenes.map((s, i) => `<div class="cinema-step ${i === 0 ? 'active' : ''}" data-cinema-step="${i}">${s[0]}</div>`).join('')}
-      </div>
-    </main>
-
-    <section class="home-editorial-after">
+    ${videoDivider({
+      file: 'divider_hero_to_select.mp4',
+      label: dividerLabels[0],
+      text: ''
+    })}
+    <section class="home-editorial-after" id="home-selections">
       <div class="container">
         <div class="section-header"><div><div class="section-label">${isAr ? 'مختارات للقراءة' : 'Selected Reading'}</div><h2 class="section-title">${isAr ? 'ابدأ من هنا' : 'Start Here'}</h2></div><a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')">${Lang.t('viewAll')}</a></div>
         <div class="story-feature-grid">${featured.length ? featured.map(a => `<div class="story-feature">${artCard(a)}</div>`).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}</div>
       </div>
     </section>
-    <section class="home-editorial-after compact">
+    ${videoDivider({
+      file: 'divider_select_to_articles.mp4',
+      label: dividerLabels[1],
+      text: ''
+    })}
+    <section class="home-editorial-after compact" id="home-articles">
       <div class="container">
         <div class="section-header"><div><div class="section-label">${Lang.t('articles')}</div><h2 class="section-title">${Lang.t('latestArticles')}</h2></div><a class="btn btn-ghost" href="#/articles" onclick="Router.go('/articles')">${Lang.t('viewAll')}</a></div>
         <div class="cards-grid">${latest.length ? latest.map(a => artCard(a)).join('') : `<div class="empty-state">${Lang.t('noArticles')}</div>`}</div>
       </div>
     </section>
-    <section class="home-editorial-after compact">
+    ${videoDivider({
+      file: 'divider_articles_to_books.mp4',
+      label: dividerLabels[2],
+      text: ''
+    })}
+    <section class="home-editorial-after compact" id="home-library">
       <div class="container">
         <div class="section-header"><div><div class="section-label">${Lang.t('books')}</div><h2 class="section-title">${isAr ? 'كتب ومراجع قابلة للتحميل' : 'Books and Downloadable References'}</h2></div><a class="btn btn-ghost" href="#/books" onclick="Router.go('/books')">${Lang.t('viewAll')}</a></div>
         <div class="books-grid">${books.length ? books.map(b => bkCard(b)).join('') : `<div class="empty-state" style="grid-column:1/-1;">${Lang.t('noBooks')}</div>`}</div>
       </div>
     </section>`;
 
-  initBajoCinemaHome();
+  initHeroCinema();
+  initVideoDividers();
   initReveal();
   maybeShowPopup();
   updatePageMeta(
@@ -2005,3 +1612,7 @@ function renderAbout() {
   maybeShowNewArticleBar();
   setTimeout(hideBootLoader, 180);
 })();
+
+
+
+
